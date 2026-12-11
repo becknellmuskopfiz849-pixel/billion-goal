@@ -1,0 +1,14 @@
+{
+  "name": "先挣一个亿",
+  "short_name": "一个亿",
+  "description": "20岁入世，退休前先挣一个亿。倒货、贷款、创业、买房、择偶，一局人生。",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0e0d0c",
+  "theme_color": "#0e0d0c",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

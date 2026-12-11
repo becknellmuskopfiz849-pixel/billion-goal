@@ -1,0 +1,3638 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"/>
+<meta name="theme-color" content="#12100e"/>
+<title>先挣一个亿 · 2026版</title>
+<meta name="description" content="20岁入世，退休前先挣一个亿。倒货、贷款、创业、买房、择偶，一局人生。"/>
+<link rel="manifest" href="manifest.webmanifest"/>
+<link rel="apple-touch-icon" href="icon-192.png"/>
+<link rel="icon" type="image/png" href="icon-192.png"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<style>
+:root{
+  --bg:#0e0d0c;
+  --surface:#171614;
+  --surface2:#1f1d1a;
+  --surface3:#26231f;
+  --border:#2a2724;
+  --border-strong:#3a3632;
+  --fg:#f2ede4;
+  --muted:#a29a8d;
+  --subtle:#6f675c;
+  --good:#79c98a;
+  --bad:#e06b5a;
+  --warn:#d9ae63;
+  --accent:#d4b06a;
+  --accent-dim:rgba(212,176,106,.12);
+  --radius:16px;
+  --radius-sm:10px;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.6);
+  --fs-base:15px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg);
+  background-image:radial-gradient(120% 50% at 50% 0%, rgba(212,176,106,.045) 0%, transparent 60%);
+  background-attachment:fixed;
+  color:var(--fg); font-size:var(--fs-base,15px); line-height:1.6;
+  font-family:-apple-system,BlinkMacSystemFont,"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  overscroll-behavior-y:contain;
+  -webkit-font-smoothing:antialiased;
+}
+#app{max-width:520px;margin:0 auto;padding:0 14px calc(84px + env(safe-area-inset-bottom));}
+h1,h2,h3{margin:0;font-weight:600;letter-spacing:.02em}
+h1{font-size:32px;letter-spacing:.04em}
+h2{font-size:19px}
+h3{font-size:15px;font-weight:600}
+p{margin:0}
+button{font-family:inherit;font-size:inherit;color:inherit;background:none;border:none;cursor:pointer}
+.good{color:var(--good)} .bad{color:var(--bad)} .warn{color:var(--warn)}
+.muted{color:var(--muted)} .subtle{color:var(--subtle)}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---------- 顶部 HUD ---------- */
+.hud{
+  position:sticky;top:0;z-index:30;
+  background:linear-gradient(180deg, rgba(14,13,12,.97) 72%, rgba(14,13,12,.88) 100%);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  padding:11px 0 9px;margin:0 -14px;padding-left:14px;padding-right:14px;
+  border-bottom:1px solid var(--border);
+}
+.hud-row{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.hud-net{
+  font-size:25px;font-weight:650;font-variant-numeric:tabular-nums;
+  letter-spacing:-.01em;line-height:1.15;
+  background:linear-gradient(180deg,#fff8ea,#e8d5ae 70%,#c9a45e);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hud-meta{font-size:11px;color:var(--subtle);letter-spacing:.14em;margin-bottom:3px}
+.pill{
+  display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;
+  font-size:11px;font-weight:500;letter-spacing:.02em;
+  border:1px solid var(--border-strong);background:rgba(255,255,255,.028);
+  color:var(--muted);white-space:nowrap;
+}
+.bars{display:flex;gap:8px;margin-top:8px}
+.bar{flex:1}
+.bar .track{height:5px;border-radius:3px;background:#2a251f;overflow:hidden;margin-top:4px}
+.bar .fill{height:100%;border-radius:3px;transition:width .35s ease}
+.bar .lbl{display:flex;justify-content:space-between;font-size:10px;color:var(--subtle);letter-spacing:.08em}
+
+/* ---------- 卡片 / 列表 ---------- */
+.card{
+  background:linear-gradient(180deg, var(--surface2) 0%, var(--surface) 100%);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:14px 15px;
+  box-shadow:var(--shadow);
+}
+.card+.card{margin-top:10px}
+.section-title{
+  font-size:10.5px;letter-spacing:.24em;color:var(--subtle);
+  margin:20px 2px 9px;text-transform:uppercase;font-weight:600;
+}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stack{display:flex;flex-direction:column;gap:8px}
+
+/* ---------- 按钮 ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:8px 13px;border-radius:11px;border:1px solid var(--border-strong);
+  background:var(--surface3);color:var(--fg);font-size:13px;font-weight:500;
+  letter-spacing:.01em;
+  transition:transform .12s cubic-bezier(.2,.8,.3,1), border-color .18s, background .18s;
+}
+.btn:active{transform:scale(.965)}
+.btn:disabled{opacity:.3;transform:none}
+.btn.primary{
+  background:linear-gradient(180deg,#e0be7a,#c9a45e);
+  color:#1a1409;border-color:#c9a45e;font-weight:650;
+  box-shadow:0 1px 0 rgba(255,255,255,.16) inset, 0 4px 14px -6px rgba(212,176,106,.5);
+}
+.btn.ghost{background:transparent;border-color:var(--border)}
+.btn.danger{border-color:#5a2e28;color:var(--bad);background:rgba(224,107,90,.06)}
+.btn.sm{padding:5px 10px;font-size:12px;border-radius:9px}
+.btn.block{width:100%}
+.btn.sel{border-color:var(--accent);color:var(--accent);background:var(--accent-dim)}
+
+/* ---------- 底部导航 ---------- */
+.nav{
+  position:fixed;left:0;right:0;bottom:0;z-index:40;
+  background:linear-gradient(180deg, rgba(18,17,15,.72) 0%, rgba(14,13,12,.97) 45%);
+  backdrop-filter:blur(18px) saturate(140%);
+  -webkit-backdrop-filter:blur(18px) saturate(140%);
+  border-top:1px solid rgba(255,255,255,.055);
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.nav .inner{display:flex;width:100%;max-width:520px;margin:0 auto;padding:6px 4px 4px}
+.nav button{
+  flex:1;position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;
+  padding:7px 0 8px;font-size:10px;color:var(--subtle);
+  letter-spacing:.06em;border-radius:12px;
+  transition:color .18s ease,background .18s ease;
+}
+.nav button:active{background:rgba(255,255,255,.03)}
+.nav button.on{color:var(--accent)}
+.nav .ico{width:21px;height:21px;display:block;transition:transform .2s cubic-bezier(.2,.8,.3,1)}
+.nav button.on .ico{transform:translateY(-1px) scale(1.04)}
+.nav-label{font-size:10px;font-weight:500}
+.nav-dot{
+  position:absolute;top:1px;width:4px;height:4px;border-radius:50%;
+  background:var(--accent);opacity:0;transform:scale(.4);
+  transition:opacity .2s ease,transform .2s cubic-bezier(.2,.8,.3,1);
+}
+.nav button.on .nav-dot{opacity:1;transform:scale(1)}
+.actions{position:sticky;bottom:calc(62px + env(safe-area-inset-bottom));z-index:25;margin-top:14px}
+.actions .card{background:rgba(23,22,20,.97);backdrop-filter:blur(14px);border-color:var(--border-strong);box-shadow:var(--shadow)}
+
+/* ---------- 品种行 ---------- */
+.good{padding:12px 0;border-bottom:1px solid rgba(255,255,255,.045)}
+.good:last-child{border-bottom:none}
+.good-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.good-name{font-size:14.5px;font-weight:600;display:flex;align-items:center;gap:6px;letter-spacing:.01em}
+.tag{
+  font-size:10px;padding:2px 6px;border-radius:6px;font-weight:500;
+  border:1px solid var(--border-strong);color:var(--subtle);
+  background:rgba(255,255,255,.025);
+}
+.price{font-variant-numeric:tabular-nums;font-weight:650;font-size:15px;letter-spacing:-.01em}
+.chg{font-size:11px;font-variant-numeric:tabular-nums}
+.spark{display:block;margin:5px 0 6px}
+.mood-crash{color:#7fb8d0} .mood-low{color:#8fa8b8} .mood-normal{color:var(--muted)}
+.mood-high{color:var(--warn)} .mood-boom{color:var(--accent)} .mood-frozen{color:var(--subtle)}
+.buys{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.buys .btn{min-width:44px}
+
+/* ---------- 弹层 ---------- */
+.sheet-wrap{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.58);animation:fade .18s ease}
+.sheet{
+  width:100%;max-width:520px;max-height:88vh;overflow-y:auto;
+  background:linear-gradient(180deg,var(--surface2),var(--surface));
+  border-radius:22px 22px 0 0;border:1px solid var(--border-strong);border-bottom:none;
+  padding:18px 18px calc(20px + env(safe-area-inset-bottom));
+  box-shadow:0 -12px 40px -14px rgba(0,0,0,.7);
+  animation:up .26s cubic-bezier(.2,.8,.3,1);
+}
+.sheet::before{
+  content:'';display:block;width:36px;height:4px;border-radius:2px;
+  background:var(--border-strong);margin:-6px auto 14px;
+}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes up{from{transform:translateY(26px);opacity:.6}to{transform:translateY(0);opacity:1}}
+.sheet h2{margin-bottom:4px}
+.option{
+  display:block;width:100%;text-align:left;
+  background:rgba(255,255,255,.028);border:1px solid var(--border-strong);
+  border-radius:13px;padding:12px 14px;margin-top:9px;
+  transition:transform .12s cubic-bezier(.2,.8,.3,1),background .18s,border-color .18s;
+}
+.option:hover{border-color:var(--accent);background:var(--accent-dim)}
+.option:active{transform:scale(.985)}
+.option .t{font-weight:600;font-size:14px}
+.option .d{font-size:12px;color:var(--muted);margin-top:2px}
+
+/* ---------- 报告 ---------- */
+.report-line{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:5px 0;border-bottom:1px dashed #2c271f}
+.report-line:last-child{border:none}
+.yearbar{display:flex;gap:4px;margin-top:6px}
+.yearbar i{flex:1;height:4px;border-radius:2px;background:#2a251f;display:block}
+.yearbar i.on{background:var(--accent)}
+
+/* ---------- 结局 ---------- */
+.hero{min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding:40px 0}
+.hero .kicker{font-size:12px;letter-spacing:.3em;color:var(--subtle)}
+.origin{display:block;width:100%;text-align:left;border:1px solid var(--border);background:var(--surface);border-radius:var(--radius);padding:13px 15px;margin-top:10px;transition:transform .12s}
+.origin:active{transform:scale(.985)}
+.origin .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.origin .nm{font-size:17px;font-weight:600}
+.origin .cash{color:var(--warn);font-weight:600;font-variant-numeric:tabular-nums}
+.origin .bl{font-size:12.5px;color:var(--muted);margin-top:3px}
+
+.stat{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px dashed #2c271f}
+.stat:last-child{border:none}
+.rank{font-size:56px;font-weight:700;line-height:1;letter-spacing:-.03em}
+.achv{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.achv span{font-size:11px;padding:3px 8px;border-radius:999px;border:1px solid #3a3328;color:var(--warn);background:#241f18}
+.achv span.off{color:#5c554b;border-color:#2b2620;background:transparent}
+
+/* ---------- 杂项 ---------- */
+.hint{font-size:11.5px;color:var(--subtle);line-height:1.6}
+.divider{height:1px;background:var(--border);margin:12px 0}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:11px;padding:3px 8px;border-radius:8px;background:#241f18;border:1px solid #3a3328;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:80;background:#2b2621;border:1px solid var(--border);color:var(--fg);padding:8px 14px;border-radius:999px;font-size:12.5px;animation:fade .2s;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis}
+.act-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-right:4px}
+.act-dot.off{background:#3a3328}
+.slot{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
+.logline{font-size:12.5px;padding:4px 0;border-bottom:1px dashed #262119;color:var(--muted)}
+.logline:last-child{border:none}
+.logline .age{color:var(--subtle);font-variant-numeric:tabular-nums;margin-right:6px}
+
+/* ---------- 动态反馈 ---------- */
+:root{ --fs-base:15px; }
+body{ font-size: var(--fs-base, 15px); }
+
+@keyframes flashUp{
+  0%{ color:#7fd08a; transform:scale(1.04); }
+  100%{ color:inherit; transform:scale(1); }
+}
+@keyframes flashDown{
+  0%{ color:#e0705f; transform:scale(.97); }
+  100%{ color:inherit; transform:scale(1); }
+}
+.hud-net.flash-up{ animation: flashUp .7s ease-out; }
+.hud-net.flash-down{ animation: flashDown .7s ease-out; }
+
+@keyframes fadeIn{ from{opacity:0} to{opacity:1} }
+@keyframes riseIn{ from{opacity:0; transform:translateY(7px)} to{opacity:1; transform:none} }
+
+.card{ animation: riseIn .22s ease-out both; }
+.nav{ animation: fadeIn .2s ease-out; }
+.option{ animation: riseIn .2s ease-out both; }
+
+/* 减少动效偏好 */
+@media (prefers-reduced-motion: reduce){
+  *{ animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+}
+
+/* 顶栏设置按钮 */
+.nav-settings{
+  margin-top:5px;width:26px;height:26px;border-radius:8px;
+  display:inline-flex;align-items:center;justify-content:center;
+  color:var(--subtle);border:1px solid var(--border);
+  background:rgba(255,255,255,.02);
+  transition:color .18s,border-color .18s,transform .12s;
+}
+.nav-settings:active{transform:scale(.92)}
+.nav-settings:hover{color:var(--accent);border-color:var(--accent)}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+'use strict';
+/* ==========================================================================
+   先挣一个亿 · 玩法加强版
+   基线规则取自参考作品；新增 行动力 / 技能 / 信贷 / 传闻 / 订单 / 里程碑 /
+   成就 / 难度 / 评级 / 扩展事件。
+   ========================================================================== */
+
+/* ---------------- 配置 ---------------- */
+const GOAL = 1e8;
+
+const ORIGINS = {
+  poor:   { name:'白手起家', blurb:'口袋里只剩一点积蓄。机会对每个人都一样，选择由你把握。', cash:28000, health:88, fame:4,  warehouse:30 },
+  middle: { name:'小康子弟', blurb:'家里给了一笔启动资金。不算多，够你试错几次。',       cash:88000, health:90, fame:12, warehouse:40 },
+  rich:   { name:'富家子弟', blurb:'起跑线靠前。浪掉也很快，守住才叫本事。',             cash:300000, health:80, fame:24, warehouse:50 }
+};
+
+// size = 每件占用的仓位槽（小数表示一个槽能放多少件）
+const GOODS = {
+  seeds:  { name:'瓜子',   base:80,    size:.03, volatility:.45, unlockFame:0 },
+  liquor: { name:'白酒',   base:420,   size:.07, volatility:.55, unlockFame:0 },
+  phone:  { name:'山寨机', base:1600,  size:.15, volatility:.70, unlockFame:0 },
+  fabric: { name:'布匹',   base:2400,  size:.30, volatility:.58, unlockFame:0 },
+  domain: { name:'域名',   base:9800,  size:.60, volatility:.85, unlockFame:2 },
+  gold:   { name:'黄金',   base:18000, size:1,   volatility:.50, unlockFame:6 },
+  jade:   { name:'玉石',   base:28000, size:1,   volatility:.75, unlockFame:8 },
+  btc:    { name:'比特币', base:46000, size:1,   volatility:1.2, unlockFame:12 },
+  cars:   { name:'汽车货', base:92000, size:2,   volatility:.65, unlockFame:16 },
+  // 中期解锁：需要年龄或净资产门槛，给第 20 年以后新的追求
+  art:    { name:'字画',   base:260000,  size:2, volatility:.9,  unlockFame:24, unlockAge:28 },
+  land:   { name:'地皮',   base:900000,  size:4, volatility:.45, unlockFame:30, unlockAge:33 },
+  equity: { name:'股权包', base:2400000, size:5, volatility:1.0, unlockFame:36, unlockAge:38 },
+  water:  { name:'水货局', base:3600,  size:.05, volatility:1.05, unlockFame:0, grey:true }
+};
+const GOOD_KEYS = ['seeds','liquor','phone','fabric','domain','gold','jade','btc','cars','art','land','equity'];
+
+/* 市场深度：该货一年能吞吐多少件而不明显砸价。
+   便宜货深、贵货浅；名声与公司会加深你的渠道。 */
+const MARKET_DEPTH = {
+  seeds:2400, liquor:1000, phone:320, fabric:220, domain:110,
+  gold:90, jade:55, btc:30, cars:16, art:9, land:5, equity:3, water:150
+};
+
+/* 开局天赋：每局随机抽 3 个供选 1 个，让重玩有变化 */
+const TALENTS = {
+  merchant: { name:'生意手感', desc:'进货再降 4%，出货再涨 4%' },
+  network:  { name:'人脉广',   desc:'授信额度 +20%，社交花费 -20%' },
+  iron:     { name:'铁打身体', desc:'每年健康衰减 -1，体检效果 +50%' },
+  sharp:    { name:'消息灵通', desc:'每年免费获得一次情报（不耗行动力）' },
+  gambler:  { name:'赌性',     desc:'地下局胜率 +12%，热度上涨 -25%' },
+  frugal:   { name:'精打细算', desc:'起始现金 +25%，生活开销 -20%' }
+};
+const TALENT_KEYS = Object.keys(TALENTS);
+
+/* 黑天鹅：每年小概率砸下来，改变整局节奏 */
+const BLACK_SWANS = [
+  { id:'market_crash', name:'股灾',     text:'市场一片恐慌，账户缩水三成。' },
+  { id:'policy_boom',  name:'政策利好', text:'政策松绑，今年公司分红翻倍。' },
+  { id:'nationwide',   name:'全面严打', text:'风声骤紧，灰色买卖收益腰斩、热度暴涨。' },
+  { id:'sector_boom',  name:'行业爆发', text:'某条赛道突然被抢。' },
+  { id:'health_hit',   name:'一场重病', text:'身体被掏空一截。' },
+  { id:'windfall',     name:'意外之财', text:'早年一笔旧账找上门来。' }
+];
+
+/* 情报种类：耗 1 点行动力换取信息 */
+const INTEL = {
+  forecast: { name:'打听行情', cost:1, desc:'看清两种货明年的真实走向' },
+  verify:   { name:'核实传闻', cost:1, desc:'把一条传闻标成真或假' },
+  rival:    { name:'摸摸对手', cost:1, desc:'知道今年哪种货会被炒起来' }
+};
+
+const ALL_GOODS = GOOD_KEYS.concat(['water']);
+
+const MOODS = { crash:'暴跌', low:'低迷', normal:'平稳', high:'偏高', boom:'暴涨', frozen:'今年卖不掉' };
+const MOOD_MULT = { crash:.38, low:.68, normal:1, high:1.45, boom:2.30, frozen:0 };
+
+const CLIMATES = {
+  plain:    { name:'平年',   blurb:'没有大风。货照旧倒，账户慢慢走。' },
+  web:      { name:'网络热', blurb:'域名、山寨机、科技账户一起热。小心明年破裂。' },
+  house:    { name:'买房潮', blurb:'地产和汽车货吃香。包租婆的年。' },
+  pharma:   { name:'保健热', blurb:'药厂和药账户同向。黄金也稳。' },
+  sweep:    { name:'扫货年', blurb:'滞销变少。仓库才是瓶颈。' },
+  winter:   { name:'寒冬',   blurb:'现金为王。扩张公司会受伤。' },
+  crackdown:{ name:'严打年', blurb:'热度高的人不好过。过账可能冻住。' }
+};
+
+const ACCOUNTS = {
+  fund:   { name:'稳健账户', blurb:'涨得慢，亏得也少。闲钱停在这儿。', vol:.06, mean:.07 },
+  pharma: { name:'药账户',   blurb:'跟保健热、药厂一条线。',           vol:.22, mean:.08 },
+  tech:   { name:'科技账户', blurb:'跟网络热走，晃得厉害。',           vol:.28, mean:.09 }
+};
+const ACCOUNT_KEYS = ['fund','pharma','tech'];
+
+const COMPANIES = {
+  live:   { name:'网红工作室',   minInvest:6e4,   yieldMin:.06, yieldMax:.24, risk:.16, climate:'web' },
+  gameco: { name:'氪金游戏公司', minInvest:6e5,   yieldMin:.05, yieldMax:.30, risk:.20, climate:'web' },
+  pharma: { name:'药厂',         minInvest:2e6,   yieldMin:.07, yieldMax:.18, risk:.10, climate:'pharma' },
+  estate: { name:'房地产公司',   minInvest:6e6,   yieldMin:.07, yieldMax:.24, risk:.13, climate:'house' },
+  coal:   { name:'煤矿',         minInvest:4e7,   yieldMin:.09, yieldMax:.28, risk:.18 },
+  club:   { name:'职业球队',     minInvest:12e7,  yieldMin:.06, yieldMax:.38, risk:.26 }
+};
+
+const HOUSES = {
+  none:   { name:'租房',     price:0,      health:0,  fame:0 },
+  suburb: { name:'城郊公寓', price:22e5,   health:4,  fame:6 },
+  city:   { name:'市区住宅', price:88e5,   health:8,  fame:14 },
+  villa:  { name:'独栋别墅', price:36e6,   health:12, fame:28 },
+  mansion:{ name:'海景豪宅', price:12e7,   health:16, fame:48 }
+};
+const CARS = {
+  none:   { name:'步行/公交', price:0,      fame:0,  health:0 },
+  used:   { name:'二手车',   price:48e3,   fame:4,  health:1 },
+  sedan:  { name:'合资轿车', price:28e4,   fame:10, health:2 },
+  luxury: { name:'豪华轿车', price:16e5,   fame:22, health:3 },
+  super:  { name:'超跑',     price:12e6,   fame:40, health:1 }
+};
+
+const PARTNERS = {
+  classmate:  { name:'高中班花', blurb:'过日子养人。',   perk:'每年健康 +5。',                 dateCost:2400, needFame:0,  needHouse:null,     needCar:null,     maxHeat:55 },
+  nurse:      { name:'护士姐姐', blurb:'会盯着你吃药。', perk:'住院费减半；寒冬少掉健康。',     dateCost:6800, needFame:4,  needHouse:null,     needCar:null,     maxHeat:70 },
+  bro:        { name:'大哥',     blurb:'路子野。',       perk:'每年介绍生意；中热度挡一次事。', dateCost:18e3, needFame:8,  needHouse:null,     needCar:null,     maxHeat:90 },
+  landlady:   { name:'包租婆',   blurb:'适合屯货。',     perk:'仓库 +80，有房收租。',           dateCost:36e3, needFame:10, needHouse:'suburb', needCar:null,     maxHeat:60 },
+  golddigger: { name:'拜金女郎', blurb:'场面拉满。',     perk:'名声涨得快，每年抽走现金。',     dateCost:88e3, needFame:20, needHouse:null,     needCar:'sedan',  maxHeat:75 },
+  star:       { name:'当红偶像', blurb:'镜头跟着你。',   perk:'公司分红更好。热度高会走人。',   dateCost:28e4, needFame:36, needHouse:'city',   needCar:'luxury', maxHeat:45 }
+};
+const PARTNER_KEYS = Object.keys(PARTNERS);
+
+const SKILLS = {
+  eye:    { name:'眼力', desc:'传闻命中率 +12%/级，进货价 -1.5%/级' },
+  mouth:  { name:'口才', desc:'出货价 +2%/级' },
+  nerve:  { name:'胆量', desc:'热度上涨 -10%/级' },
+  guanxi: { name:'人脉', desc:'授信 +8%/级，公司分红 +3%/级' }
+};
+const SKILL_KEYS = Object.keys(SKILLS);
+const SKILL_CAP = 5;
+
+const MODES = {
+  normal: { name:'普通', ap:4, interest:.09 },
+  hard:   { name:'硬核', ap:4, interest:.14 }
+};
+
+const MILESTONES = [
+  { at:1e5,  name:'第一桶金', reward:'名声 +5 · 现金 +1万',   fame:5,  cash:1e4 },
+  { at:1e6,  name:'百万身家', reward:'名声 +8 · 现金 +5万',   fame:8,  cash:5e4 },
+  { at:1e7,  name:'千万富翁', reward:'名声 +10 · 现金 +20万', fame:10, cash:2e5 },
+  { at:1e8,  name:'一个亿',   reward:'小目标达成',            fame:15, cash:0 }
+];
+
+const ACHV = {
+  cash10w:  '第一桶金',
+  cash100w: '百万身家',
+  cash1000w:'千万富翁',
+  yi:       '一个亿',
+  retire:   '平安退休',
+  retireYi: '退休即达标',
+  noDebtYi: '零负债达标',
+  cleanYi:  '清白达标',
+  greyYi:   '偏门达标',
+  skMax:    '技能满级',
+  orders5:  '履约五单',
+  partner6: '六段情缘',
+  bankrupt: '破产清算',
+  art:      '开始买字画',
+  land:     '拿了地皮',
+  equity:   '持有股权',
+  company6: '六业在手',
+  fame90:   '名声大噪',
+  health90: '身体硬朗到退休',
+  noEvent:  '平安无事的一局',
+  comeback: '从资不抵债回来'
+};
+
+/* ---------------- 设置 / 音效 / 震动 ---------------- */
+const SETTINGS_KEY = 'billion-settings-v1';
+const SET_DEFAULTS = { sfx: true, haptics: true, fontSize: 'normal' };
+let SET = Object.assign({}, SET_DEFAULTS);
+const FONT_SIZES = { small: '14px', normal: '15px', large: '17px' };
+
+function loadSettings(){
+  try {
+    const raw = Storage.get(SETTINGS_KEY);
+    if (raw) SET = Object.assign({}, SET_DEFAULTS, JSON.parse(raw));
+  } catch (e) {}
+  applySettings();
+}
+function saveSettings(){
+  try { Storage.set(SETTINGS_KEY, JSON.stringify(SET)); } catch (e) {}
+}
+function applySettings(){
+  try {
+    document.documentElement.style.setProperty('--fs-base', FONT_SIZES[SET.fontSize] || FONT_SIZES.normal);
+  } catch (e) {}
+}
+
+/* 纯 WebAudio 合成音色，不依赖任何音频文件 */
+const Sfx = {
+  ctx: null,
+  ready(){
+    if (!SET.sfx) return false;
+    try {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return false;
+        this.ctx = new AC();
+      }
+      if (this.ctx.state === 'suspended') this.ctx.resume();
+      return true;
+    } catch (e) { return false; }
+  },
+  tone(freq, dur, type, vol, delay){
+    if (!this.ready()) return;
+    try {
+      const t0 = this.ctx.currentTime + (delay || 0);
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type || 'sine';
+      osc.frequency.setValueAtTime(freq, t0);
+      gain.gain.setValueAtTime(0, t0);
+      gain.gain.linearRampToValueAtTime(vol || .06, t0 + .012);
+      gain.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+      osc.connect(gain); gain.connect(this.ctx.destination);
+      osc.start(t0); osc.stop(t0 + dur + .02);
+    } catch (e) {}
+  },
+  click(){ this.tone(520, .05, 'square', .035); },
+  buy(){ this.tone(392, .09, 'sine', .06); this.tone(587, .1, 'sine', .05, .06); },
+  sell(){ this.tone(587, .08, 'sine', .05); this.tone(440, .1, 'sine', .05, .05); },
+  coin(){ this.tone(880, .07, 'triangle', .06); this.tone(1175, .09, 'triangle', .05, .05); },
+  good(){ [523, 659, 784].forEach((f, i) => this.tone(f, .14, 'sine', .05, i * .07)); },
+  bad(){ [311, 233].forEach((f, i) => this.tone(f, .18, 'sawtooth', .035, i * .09)); },
+  year(){ this.tone(330, .12, 'triangle', .05); this.tone(494, .16, 'triangle', .045, .08); },
+  achievement(){ [523, 659, 784, 1047].forEach((f, i) => this.tone(f, .2, 'sine', .055, i * .09)); },
+  win(){ [523, 659, 784, 1047, 1319].forEach((f, i) => this.tone(f, .35, 'sine', .06, i * .12)); }
+};
+
+function haptic(pattern){
+  if (!SET.haptics) return;
+  try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) {}
+}
+
+/* 统一的动作反馈：一次调用同时处理声音与震动 */
+function feedback(kind){
+  switch (kind) {
+    case 'click': Sfx.click(); haptic(8); break;
+    case 'buy': Sfx.buy(); haptic(12); break;
+    case 'sell': Sfx.sell(); haptic(12); break;
+    case 'coin': Sfx.coin(); haptic([10, 30, 10]); break;
+    case 'good': Sfx.good(); haptic([12, 40, 12]); break;
+    case 'bad': Sfx.bad(); haptic([30, 50, 30]); break;
+    case 'year': Sfx.year(); haptic(15); break;
+    case 'achievement': Sfx.achievement(); haptic([15, 60, 15, 60, 25]); break;
+    case 'win': Sfx.win(); haptic([30, 80, 30, 80, 60]); break;
+  }
+}
+
+/* ---------------- 存储层 ----------------
+   file:// 与 content:// 属于 opaque origin，localStorage 会直接抛错。
+   这里做可用性探测 + 内存兜底，避免"存档静默失效"。 */
+const Storage = (function(){
+  let ok = false;
+  const mem = {};
+  try {
+    window.localStorage.setItem('__probe__', '1');
+    window.localStorage.removeItem('__probe__');
+    ok = true;
+  } catch (e) { ok = false; }
+  return {
+    ok: ok,
+    get(k){ try { return ok ? window.localStorage.getItem(k) : (mem[k] === undefined ? null : mem[k]); }
+             catch (e) { return mem[k] === undefined ? null : mem[k]; } },
+    set(k, v){ try { if (ok) window.localStorage.setItem(k, v); else mem[k] = String(v); }
+               catch (e) { mem[k] = String(v); } },
+    del(k){ try { if (ok) window.localStorage.removeItem(k); else delete mem[k]; }
+            catch (e) { delete mem[k]; } }
+  };
+})();
+
+/* ---------------- 工具 ---------------- */
+/* 可播种的伪随机数发生器：模拟器固定 seed 即可复现同一局，
+   从而支持「改一个参数 -> 对比前后达标率」的回归对比。 */
+function mulberry32(a){
+  return function(){
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+let _rand = Math.random;
+const rnd = () => _rand();
+function setSeed(seed){
+  if (seed === null || seed === undefined) { _rand = Math.random; return; }
+  _rand = mulberry32(seed >>> 0);
+}
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const pick = a => a[Math.floor(rnd()*a.length)];
+const uid = () => Math.floor(rnd()*1e9).toString(36) + Math.floor(rnd()*1e9).toString(36);
+
+function fmt(v){
+  const s = v < 0 ? '-' : '', n = Math.abs(v);
+  if (n >= 1e8) { const x = n/1e8; return s + (x>=100?x.toFixed(0):x.toFixed(x>=10?1:2)) + '亿'; }
+  if (n >= 1e4) { const x = n/1e4; return s + (x>=100?x.toFixed(0):x.toFixed(x>=10?1:2)) + '万'; }
+  return s + Math.round(n).toLocaleString('zh-CN') + '元';
+}
+const delta = v => v > 0 ? '+' + fmt(v) : v < 0 ? '-' + fmt(-v) : fmt(0);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------------- 存档 ---------------- */
+const SAVE_KEY = 'billion-save-v4';
+const ACHV_KEY = 'billion-achv-v1';
+function loadAchv(){ try { return JSON.parse(Storage.get(ACHV_KEY) || '{}') || {}; } catch (e) { return {}; } }
+function saveAchv(a){ try { Storage.set(ACHV_KEY, JSON.stringify(a)); } catch (e) {} }
+let ACHV_OWNED = loadAchv();
+const NEW_ACHV = [];
+function unlock(id){ if (!ACHV[id] || ACHV_OWNED[id]) return false; ACHV_OWNED[id] = 1; saveAchv(ACHV_OWNED); NEW_ACHV.push(id); return true; }
+
+/* ---------------- 历史战绩 ---------------- */
+const HISTORY_KEY = 'billion-history-v1';
+const HISTORY_MAX = 30;
+
+function loadHistory(){
+  try {
+    const raw = Storage.get(HISTORY_KEY);
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr : [];
+  } catch (e) { return []; }
+}
+function saveHistory(list){
+  try { Storage.set(HISTORY_KEY, JSON.stringify(list.slice(0, HISTORY_MAX))); } catch (e) {}
+}
+function recordRun(st){
+  const e = evaluate(st);
+  const rec = {
+    at: Date.now(),
+    age: st.age,
+    origin: st.origin,
+    mode: st.mode,
+    talent: st.talent || null,
+    nw: Math.round(e.nw),
+    rank: e.rank,
+    key: e.key,
+    title: e.title,
+    won: e.won,
+    peak: Math.round(st.peak)
+  };
+  const list = loadHistory();
+  list.unshift(rec);
+  saveHistory(list);
+  return rec;
+}
+let HISTORY_RECORDED = false;
+
+let S = null;
+let UI = { tab:'market', modal:null, toast:null };
+
+/* ---------------- 构造 ---------------- */
+function zeroInv(){ const o = {}; Object.keys(GOODS).forEach(k => o[k] = 0); return o; }
+
+function newGame(originKey, modeKey, talentKey){
+  const o = ORIGINS[originKey];
+  const mode = MODES[modeKey] ? modeKey : 'normal';
+  const talent = TALENTS[talentKey] ? talentKey : null;
+  const st = {
+    v:4, origin:originKey, mode,
+    age:20, retireAge:60,
+    talent,
+    cash: Math.round(o.cash * (talent === 'frugal' ? 1.25 : 1)),
+    dirtyCash:0, health:o.health, fame:o.fame, heat:0,
+    warehouse:o.warehouse,
+    inventory:zeroInv(), costBasis:zeroInv(), moods:{}, prices:{}, history:{},
+    companies:{}, stances:{},
+    account:{fund:0,pharma:0,tech:0}, accountCost:{fund:0,pharma:0,tech:0},
+    creditLine:0, debt:0,
+    house:'none', car:'none', partner:null, hearts:{}, datedThisYear:false, denUsed:false,
+    skills:{eye:0,mouth:0,nerve:0,guanxi:0},
+    ap: MODES[mode].ap, maxAp: MODES[mode].ap,
+    climate:'plain', yearsSinceBoom:0, wash:null, greyBan:0,
+    log:[], yearNotes:[], pendingEvent:null, pendingReport:null,
+    seenTips:[], hooks:{favor:false, mark:false},
+    peak:o.cash, boomLine:null,
+    ended:false, endReason:null, reachedGoal:false, goalAge:null,
+    rumors:[], orders:[], milestones:[], ordersDone:0, partnersMet:0,
+    bargains:{}, intelLog:[], chains:[], intelFreeUsed:false, blackSwan:null, deferredEvents:[]
+  };
+  ALL_GOODS.forEach(k => {
+    const mood = rollMood(k, GOODS[k].volatility, 'normal', 'plain', 0);
+    st.moods[k] = mood;
+    st.prices[k] = rollPrice(k, mood);
+    st.history[k] = [st.prices[k], st.prices[k], st.prices[k]];
+  });
+  log(st, `${o.name}，带着 ${o.cash.toLocaleString('zh-CN')} 元走进社会。`);
+  st.creditLine = creditLimit(st);
+  genRumors(st); genOrders(st);
+  return st;
+}
+
+/* ---------------- 价格 ---------------- */
+function climateAffinity(good, climate){
+  if (climate === 'web' && (good === 'domain' || good === 'phone' || good === 'btc')) return 'hot';
+  if (climate === 'house' && (good === 'cars' || good === 'fabric')) return 'hot';
+  if (climate === 'pharma' && (good === 'gold' || good === 'jade')) return 'hot';
+  if (climate === 'winter' && good === 'water') return 'cold';
+  return 'none';
+}
+
+function rollMood(good, volatility, prevMood, climate, heat, force){
+  const m = GOODS[good];
+  if (force === 'up')   return rnd() < .5 ? 'boom' : 'high';
+  if (force === 'down') return rnd() < .55 ? 'crash' : 'low';
+  let a = rnd();
+  // 均值回归：价格不会永远趴着，也不会永远在高位
+  if (prevMood === 'crash')  a = a * .55 + .22;        // 跌完多半回升
+  if (prevMood === 'low')    a = a * .78 + .10;
+  if (prevMood === 'boom')   a = a * .72;              // 暴涨后回落
+  if (prevMood === 'frozen') a = a * .85 + .12;
+  let crash = .07 + volatility * .03;
+  let low   = .16 + volatility * .06;
+  let high  = .34 + volatility * .05;
+  if (climate === 'sweep') crash *= .25;
+  if (climate === 'winter') { low += .12; high += .08; }
+  if (climate === 'crackdown' && m.grey) low += .45;
+  if (heat >= 60 && !m.grey) low += .08;
+  if (heat >= 85 && !m.grey) low += .10;
+  const aff = climateAffinity(good, climate);
+  if (aff === 'hot')  { low -= .08; high -= .08; }
+  if (aff === 'cold') { crash += .10; }
+  if (a < crash) return 'frozen';
+  if (a < low)   return 'crash';
+  if (a < high)  return 'low';
+  if (a < .62)   return 'normal';
+  if (a < .84 - volatility * .04) return 'high';
+  return 'boom';
+}
+
+function rollPrice(good, mood){
+  const m = GOODS[good];
+  const noise = .92 + rnd() * .16;
+  const mult = mood === 'frozen' ? 1 : MOOD_MULT[mood];
+  return Math.max(1, Math.round(m.base * mult * noise));
+}
+
+/* ---------------- 度量 ---------------- */
+function capacity(st){
+  let c = st.warehouse;
+  if (st.partner === 'landlady') c += 80;
+  if (st.partner === 'landlady' && st.climate === 'sweep') c += 20;
+  return c;
+}
+function usedSlots(st){ return ALL_GOODS.reduce((n,k)=> n + st.inventory[k]*GOODS[k].size, 0); }
+function expandCost(st){ return Math.round(14000 * Math.pow(1.32, Math.max(0,(st.warehouse-28)/20))); }
+function avgCost(st, good){
+  const n = num(st.inventory[good]);
+  return n <= 0 ? 0 : Math.round(num(st.costBasis[good]) / n);
+}
+function priceOf(st, good){
+  const p = st.moods[good] === 'frozen' ? avgCost(st, good) : num(st.prices[good]);
+  return isFinite(p) && p > 0 ? p : Math.round(GOODS[good].base);
+}
+function num(v){ return typeof v === 'number' && isFinite(v) ? v : 0; }
+function goodsValue(st){
+  return ALL_GOODS.reduce((t,k) => t + num(st.inventory[k]) * num(priceOf(st,k)), 0);
+}
+function companyValue(st){ return Object.keys(st.companies).reduce((t,k)=> t + (st.companies[k]||0), 0); }
+function accountValue(st){ return ACCOUNT_KEYS.reduce((t,k)=> t + st.account[k], 0); }
+function netWorth(st){
+  const v = num(st.cash) + num(st.dirtyCash) * .7 + (st.wash ? num(st.wash.net) * .7 : 0)
+    - num(st.debt) + goodsValue(st) + companyValue(st) + accountValue(st)
+    + num((HOUSES[st.house] || HOUSES.none).price) + num((CARS[st.car] || CARS.none).price);
+  return isFinite(v) ? v : 0;
+}
+function grossAssets(st){
+  return st.cash + goodsValue(st) + companyValue(st) + accountValue(st)
+    + HOUSES[st.house].price + CARS[st.car].price;
+}
+function creditLimit(st){
+  // 起步给一点信用额度，让白手起家也能加一档杠杆
+  const talentBonus = st.talent === 'network' ? 1.20 : 1;
+  return Math.max(0, Math.round((30000 + grossAssets(st)*.55 + st.fame*6000)
+    * (1 + st.skills.guanxi*.08) * talentBonus));
+}
+function interestDue(st){ return Math.round(st.debt * MODES[st.mode].interest); }
+
+/* ---------------- 解锁判定 ----------------
+   名声 + 年龄双门槛，让后期有新东西可做。 */
+function isUnlocked(st, good){
+  const g = GOODS[good];
+  if (st.fame < (g.unlockFame || 0)) return false;
+  if (g.unlockAge && st.age < g.unlockAge) return false;
+  return true;
+}
+function unlockHint(st, good){
+  const g = GOODS[good];
+  const bits = [];
+  if (st.fame < (g.unlockFame || 0)) bits.push(`名声 ${g.unlockFame}`);
+  if (g.unlockAge && st.age < g.unlockAge) bits.push(`${g.unlockAge} 岁`);
+  return bits.join(' · ');
+}
+
+/* ---------------- 市场冲击 ---------------- */
+function marketDepth(st, good){
+  const base = MARKET_DEPTH[good] || 200;
+  const bonus = 1 + st.fame * 0.008 + Object.keys(st.companies).length * 0.05
+              + (st.talent === 'merchant' ? 0.15 : 0);
+  return Math.max(2, base * bonus);
+}
+
+/* 成交量占市场深度的比例 -> 价格冲击（最多 40%） */
+function priceImpact(st, good, qty){
+  return Math.min(0.35, (qty / marketDepth(st, good)) * 0.55);
+}
+
+function talentMul(st, kind){
+  if (st.talent === 'merchant') return kind === 'buy' ? 0.96 : 1.04;
+  return 1;
+}
+
+function bargainOf(st, good, side){
+  const b = st.bargains && st.bargains[good];
+  if (!b || b.age !== st.age) return 0;
+  return side === 'buy' ? b.buy : b.sell;
+}
+
+/* 报价：买入按冲击抬价，卖出按冲击压价 */
+function buyQuote(st, good, qty){
+  const disc = (1 - st.skills.eye * .015) * talentMul(st, 'buy') * (1 - bargainOf(st, good, 'buy'));
+  const p = st.prices[good] * disc;
+  const imp = priceImpact(st, good, qty);
+  const avg = p * (1 + imp / 2);
+  return { unit: Math.round(avg), impact: imp, total: Math.round(avg) * qty, base: Math.round(p) };
+}
+function sellQuote(st, good, qty){
+  const prem = (1 + st.skills.mouth * .02) * talentMul(st, 'sell') * (1 + bargainOf(st, good, 'sell'));
+  const p = st.prices[good] * prem;
+  const imp = priceImpact(st, good, qty);
+  const avg = p * (1 - imp / 2);
+  return { unit: Math.round(avg), impact: imp, total: Math.round(avg) * qty, base: Math.round(p) };
+}
+
+/* 在现金/仓位约束下，可买多少（考虑冲击后单价上升） */
+function affordableQty(st, good, qtyMax, cash){
+  let q = Math.floor(qtyMax);
+  let guard = 0;
+  while (q > 0 && buyQuote(st, good, q).total > cash && guard++ < 60) {
+    q = Math.floor(q * 0.85);
+  }
+  return Math.max(0, q);
+}
+
+/* ---------------- 日志 ---------------- */
+function log(st, text, tone){
+  st.log.unshift({ age: st.age, text, tone: tone || 'neutral' });
+  if (st.log.length > 120) st.log.length = 120;
+}
+
+/* ---------------- 行动力 ---------------- */
+function needAP(st, n){ return st.ap >= (n||1); }
+function spendAP(st, n){ st.ap = Math.max(0, st.ap - (n||1)); }
+
+/* ---------------- 传闻 / 订单 ---------------- */
+function rumorAccuracy(st){ return clamp(.50 + st.skills.eye*.10, .50, .92); }
+
+function genRumors(st){
+  const pool = ALL_GOODS.filter(k => isUnlocked(st, k));
+  const used = new Set(); const out = [];
+  const n = 2 + (rnd() < .45 ? 1 : 0);
+  for (let i=0;i<n;i++){
+    const cand = pool.filter(k=>!used.has(k));
+    if (!cand.length) break;
+    const g = pick(cand); used.add(g);
+    const dir = rnd() < .55 ? 'up' : 'down';
+    out.push({ good:g, dir, truth: rnd() < rumorAccuracy(st), targetAge: st.age + 1 });
+  }
+  st.rumors = out;
+}
+
+function genOrders(st){
+  const pool = ALL_GOODS.filter(k => isUnlocked(st, k) && !GOODS[k].grey);
+  const used = new Set(); const out = [];
+  const n = 1 + (rnd() < .5 ? 1 : 0);
+  for (let i=0;i<n;i++){
+    const cand = pool.filter(k=>!used.has(k));
+    if (!cand.length) break;
+    const g = pick(cand); used.add(g);
+    const unit = st.prices[g];
+    const qty = Math.max(2, Math.round((1 + rnd()*3) * (unit > 30000 ? 1 : 8)));
+    out.push({
+      id: uid(), good:g, qty,
+      price: Math.round(unit * (1.22 + rnd()*.38)),
+      deadline: st.age + 2
+    });
+  }
+  st.orders = out;
+}
+
+/* ---------------- 交易动作 ---------------- */
+function busy(st){ return !!st.pendingEvent || (!!st.pendingReport && !st.ended); }
+
+function buyGood(st, good, qty){
+  if (busy(st) || st.ended) return st;
+  qty = Math.floor(qty);
+  if (qty <= 0) return st;
+  if (!isUnlocked(st, good)) { toast('还不到你能碰的路子。'); return st; }
+  // 仓位先卡死上限
+  const freeSlots = capacity(st) - usedSlots(st);
+  const maxBySpace = Math.floor(freeSlots / GOODS[good].size);
+  qty = Math.min(qty, maxBySpace);
+  if (qty <= 0) { toast('仓库装不下。'); return st; }
+  // 大单会砸价：按冲击后的均价成交，现金不够就缩量
+  qty = affordableQty(st, good, qty, st.cash);
+  if (qty <= 0) { toast('现金不够。'); return st; }
+  const q = buyQuote(st, good, qty);
+  const cost = q.total;
+  st.cash -= cost;
+  st.inventory[good] += qty;
+  st.costBasis[good] += cost;
+  if (GOODS[good].grey) {
+    const hardMul = MODES[st.mode].hard ? 1.5 : 1;
+    st.heat = clamp(st.heat + (6 + qty*.4) * hardMul * (1 - st.skills.nerve*.10), 0, 100);
+  }
+  if (good === 'art') unlock('art');
+  if (good === 'land') unlock('land');
+  if (good === 'equity') unlock('equity');
+  log(st, `买入 ${GOODS[good].name} ×${qty}，均价 ${fmt(Math.round(cost/qty))}，花费 ${fmt(cost)}。`
+    + (q.impact > 0.05 ? `（大单砸价 ${(q.impact*100).toFixed(0)}%）` : ''));
+  return st;
+}
+
+function sellGood(st, good, qty){
+  if (busy(st) || st.ended) return st;
+  qty = Math.floor(qty);
+  if (st.moods[good] === 'frozen') { toast('今年这货卖不掉。'); return st; }
+  qty = Math.min(qty, st.inventory[good]);
+  if (qty <= 0) return st;
+  const unit = avgCost(st, good);
+  const sq = sellQuote(st, good, qty);
+  let gross = sq.total;
+  st.inventory[good] -= qty;
+  st.costBasis[good] = Math.max(0, st.costBasis[good] - unit*qty);
+  if (st.inventory[good] <= 0) { st.inventory[good] = 0; st.costBasis[good] = 0; }
+  if (GOODS[good].grey) {
+    if (st.greyPenalty === st.age) gross = Math.round(gross * 0.5);
+    st.dirtyCash += gross;
+    st.heat = clamp(st.heat + 5 * (MODES[st.mode].hard?1.5:1) * (1 - st.skills.nerve*.10), 0, 100);
+    log(st, `水货出手 ×${qty}，不明账 +${fmt(gross)}。`, 'good');
+  } else {
+    st.cash += gross;
+    const p = gross - unit*qty;
+    log(st, `卖出 ${GOODS[good].name} ×${qty}，${p>=0?'赚':'亏'} ${fmt(Math.abs(p))}。`
+      + (sq.impact > 0.05 ? `（出货压价 ${(sq.impact*100).toFixed(0)}%）` : ''), p>=0?'good':'bad');
+  }
+  return st;
+}
+
+function buyMax(st, good, reserve){
+  const free = Math.max(0, capacity(st) - usedSlots(st));
+  const bySpace = Math.floor(free / GOODS[good].size);
+  if (bySpace <= 0) return 0;
+  const cashFor = Math.max(0, st.cash - (reserve || 5000));
+  if (cashFor <= 0) return 0;
+  // 冲击会抬高均价，所以按报价反推可买量
+  return affordableQty(st, good, bySpace, cashFor);
+}
+
+function expand(st){
+  if (busy(st) || st.ended) return st;
+  const c = expandCost(st);
+  if (st.cash < c) { toast('现金不够扩容。'); return st; }
+  st.cash -= c; st.warehouse += 15;
+  log(st, `仓库扩容 +15，现容量 ${capacity(st)}。`);
+  return st;
+}
+
+/* ---------------- 账户 ---------------- */
+function accIn(st, k, amt){
+  if (busy(st) || st.ended) return st;
+  amt = Math.floor(amt);
+  if (amt <= 0) return st;
+  if (st.greyBan > 0 && k !== 'fund') { toast('风声紧，只有稳健账户能动。'); return st; }
+  if (st.cash < amt) { toast('现金不够。'); return st; }
+  st.cash -= amt; st.account[k] += amt; st.accountCost[k] += amt;
+  log(st, `转入${ACCOUNTS[k].name} ${fmt(amt)}。`);
+  return st;
+}
+function accOut(st, k, amt){
+  if (busy(st) || st.ended) return st;
+  amt = Math.min(Math.floor(amt), st.account[k]);
+  if (amt <= 0) return st;
+  if (st.greyBan > 0 && k !== 'fund') { toast('风声紧，只有稳健账户能动。'); return st; }
+  const basis = st.account[k] > 0 ? st.accountCost[k]*amt/st.account[k] : 0;
+  st.account[k] -= amt; st.accountCost[k] = Math.max(0, st.accountCost[k]-basis);
+  st.cash += amt;
+  log(st, `转出${ACCOUNTS[k].name} ${fmt(amt)}。`);
+  return st;
+}
+
+/* ---------------- 公司 ---------------- */
+function invest(st, k, amt){
+  if (busy(st) || st.ended) return st;
+  amt = Math.floor(amt);
+  const cfg = COMPANIES[k];
+  const have = st.companies[k] || 0;
+  if (amt <= 0 || st.cash < amt) return st;
+  if (st.greyBan > 0) { toast('今年不能碰公司。'); return st; }
+  if (have === 0 && amt < cfg.minInvest) { toast(`起步要 ${fmt(cfg.minInvest)}。`); return st; }
+  st.cash -= amt;
+  st.companies[k] = have + amt;
+  if (!st.stances[k]) st.stances[k] = 'hold';
+  st.fame = clamp(st.fame + (have === 0 ? 6 : 2), 0, 100);
+  if (Object.keys(st.companies).filter(x => (st.companies[x] || 0) > 0).length >= 6) unlock('company6');
+  log(st, have === 0 ? `创办 ${cfg.name}，投入 ${fmt(amt)}。` : `向 ${cfg.name} 追加 ${fmt(amt)}。`, 'good');
+  return st;
+}
+function setStance(st, k, s){
+  if (busy(st) || st.ended || !st.companies[k]) return st;
+  st.stances[k] = s; return st;
+}
+function divest(st, k, amt){
+  if (busy(st) || st.ended) return st;
+  const cur = st.companies[k] || 0;
+  amt = Math.min(Math.floor(amt), cur);
+  if (amt <= 0 || st.greyBan > 0) return st;
+  st.companies[k] = cur - amt;
+  if (st.companies[k] <= 0) { delete st.companies[k]; delete st.stances[k]; }
+  st.cash += amt;
+  log(st, `从 ${COMPANIES[k].name} 抽回 ${fmt(amt)}。`);
+  return st;
+}
+
+/* ---------------- 经营：招人与危机 ---------------- */
+function talentOf(st, k){ return (st.companyTalent && st.companyTalent[k]) || 0; }
+function hireCost(st, k){ return Math.round(60000 * Math.pow(1.8, talentOf(st, k))); }
+
+function hire(st, k){
+  if (busy(st) || st.ended) return st;
+  if (!st.companies[k]) { toast('还没这家公司。'); return st; }
+  const lv = talentOf(st, k);
+  if (lv >= 3) { toast('班子已经很齐了。'); return st; }
+  if (st.ap < 1) { toast('今年没时间了。'); return st; }
+  const c = hireCost(st, k);
+  if (st.cash < c) { toast('开不出这个价。'); return st; }
+  st.cash -= c;
+  spendAP(st, 1);
+  if (!st.companyTalent) st.companyTalent = {};
+  st.companyTalent[k] = lv + 1;
+  log(st, `${COMPANIES[k].name} 挖来一个能人（${lv + 1}/3），花 ${fmt(c)}。`, 'good');
+  return st;
+}
+
+/* 危机：公司可能出事，玩家选择怎么处理 */
+function maybeCompanyCrisis(st){
+  const keys = Object.keys(st.companies).filter(k => st.companies[k] > 0);
+  if (!keys.length) return null;
+  if (rnd() >= 0.11) return null;
+  const k = pick(keys);
+  const cfg = COMPANIES[k];
+  const loss = Math.round(st.companies[k] * (0.18 + rnd() * 0.25));
+  const talent = talentOf(st, k);
+  return {
+    id: '__crisis', title: cfg.name + ' 出事',
+    body: `出了岔子，账面可能损失 ${fmt(loss)}。班子水平 ${talent}/3。`,
+    choices: [
+      { id: 'fix', label: '花钱摆平', hint: `${fmt(Math.round(loss * 0.4))} 保住盘子` },
+      { id: 'cut', label: '认亏裁员', hint: '省钱但盘子缩水' },
+      { id: 'push', label: '压下去硬撑', hint: '赌班子靠得住' }
+    ],
+    companyKey: k, lossAmount: loss
+  };
+}
+
+/* ---------------- 房车 ---------------- */
+const HOUSE_ORDER = ['none','suburb','city','villa','mansion'];
+const CAR_ORDER   = ['none','used','sedan','luxury','super'];
+function buyHouse(st, k){
+  if (busy(st) || st.ended || k === 'none') return st;
+  if (HOUSE_ORDER.indexOf(k) <= HOUSE_ORDER.indexOf(st.house)) return st;
+  if (st.cash < HOUSES[k].price) { toast('现金不够。'); return st; }
+  st.cash -= HOUSES[k].price;
+  st.house = k;
+  st.fame = clamp(st.fame + HOUSES[k].fame, 0, 100);
+  st.health = clamp(st.health + HOUSES[k].health, 1, 100);
+  log(st, `购入${HOUSES[k].name}。`, 'good');
+  return st;
+}
+function buyCar(st, k){
+  if (busy(st) || st.ended || k === 'none') return st;
+  if (CAR_ORDER.indexOf(k) <= CAR_ORDER.indexOf(st.car)) return st;
+  if (st.cash < CARS[k].price) { toast('现金不够。'); return st; }
+  st.cash -= CARS[k].price;
+  st.car = k;
+  st.fame = clamp(st.fame + CARS[k].fame, 0, 100);
+  log(st, `提车：${CARS[k].name}。`, 'good');
+  return st;
+}
+
+/* ---------------- 技能 ---------------- */
+function skillCost(st, k){ return 15 + st.skills[k]*15; }
+function learn(st, k){
+  if (busy(st) || st.ended) return st;
+  const lv = st.skills[k];
+  if (lv >= SKILL_CAP) { toast('已经练满了。'); return st; }
+  if (st.ap < 1) { toast('今年没时间了。'); return st; }
+  const cost = skillCost(st, k) * 1000;
+  if (st.cash < cost) { toast(`学费 ${fmt(cost)} 不够。`); return st; }
+  st.cash -= cost;
+  st.skills[k] = lv + 1;
+  spendAP(st, 1);
+  log(st, `${SKILLS[k].name} 练到 ${lv+1} 级（花 ${fmt(cost)}）。`, 'good');
+  if (SKILL_KEYS.every(s => st.skills[s] >= SKILL_CAP)) unlock('skMax');
+  return st;
+}
+
+/* ---------------- 信贷 ---------------- */
+function borrow(st, amt){
+  if (busy(st) || st.ended) return st;
+  amt = Math.floor(amt);
+  st.creditLine = creditLimit(st);
+  const room = st.creditLine - st.debt;
+  if (amt <= 0 || amt > room) { toast(room <= 0 ? '没有可借额度。' : `最多能借 ${fmt(room)}。`); return st; }
+  st.debt += amt; st.cash += amt;
+  log(st, `借入 ${fmt(amt)}，年息 ${(MODES[st.mode].interest*100).toFixed(0)}%。`, 'warn');
+  return st;
+}
+function repay(st, amt){
+  if (busy(st) || st.ended) return st;
+  amt = Math.min(Math.floor(amt), Math.min(st.cash, st.debt));
+  if (amt <= 0) return st;
+  st.debt -= amt; st.cash -= amt;
+  log(st, `还款 ${fmt(amt)}，负债剩 ${fmt(st.debt)}。`);
+  return st;
+}
+
+/* ---------------- 社交 ---------------- */
+function canDate(st, k){
+  const p = PARTNERS[k];
+  if (st.heat > p.maxHeat) return false;
+  if (st.fame < p.needFame) return false;
+  if (p.needHouse && HOUSE_ORDER.indexOf(st.house) < HOUSE_ORDER.indexOf(p.needHouse)) return false;
+  if (p.needCar && CAR_ORDER.indexOf(st.car) < CAR_ORDER.indexOf(p.needCar)) return false;
+  return true;
+}
+function date(st, k){
+  if (busy(st) || st.ended) return st;
+  if (st.partner || st.datedThisYear) return st;
+  if (!canDate(st, k)) return st;
+  const p = PARTNERS[k];
+  if (st.cash < p.dateCost) { toast('请不起这一顿。'); return st; }
+  if (st.ap < 1) { toast('今年没时间了。'); return st; }
+  st.cash -= p.dateCost; st.datedThisYear = true; spendAP(st, 1);
+  const chance = clamp(.4 + st.fame/220 + (st.house==='none'?0:.08) - st.heat/400, .22, .82);
+  if (rnd() > chance) { log(st, `约 ${p.name} 失败。今年没机会了。`, 'bad'); return st; }
+  st.hearts[k] = (st.hearts[k] || 0) + 1;
+  const h = st.hearts[k];
+  if (h >= 3) {
+    st.partner = k; st.fame = clamp(st.fame+6, 0, 100);
+    st.partnersMet = (st.partnersMet||0) + 1;
+    log(st, `与 ${p.name} 结为伴侣。${p.perk}`, 'good');
+    if (Object.keys(PARTNERS).every(x => (st.hearts[x]||0) > 0)) unlock('partner6');
+  } else {
+    log(st, `与 ${p.name} 约会成功（${h}/3）。`, 'good');
+  }
+  return st;
+}
+function leavePartner(st){
+  if (!st.partner || busy(st) || st.ended) return st;
+  const name = PARTNERS[st.partner].name;
+  st.partner = null; st.fame = clamp(st.fame-4, 0, 100);
+  log(st, `与 ${name} 分手。`);
+  return st;
+}
+
+/* ---------------- 花钱（体力活动，耗行动力） ---------------- */
+const ACTS = {
+  checkup:{ name:'社区医院', cost:2000,  ap:1, health:9,  fame:0,  heat:-3,  text:'社区医院看了下，问题不大，注意休息。' },
+  clinic: { name:'体检',     cost:6000,   ap:1, health:14, fame:0,  heat:-8,  text:'体检，身体回稳，热度也降了点。' },
+  private:{ name:'私立医院', cost:120000, ap:1, health:26, fame:0,  heat:-10, text:'私立医院全套，指标拉回来了。' },
+  golf:   { name:'高尔夫',   cost:48000,  ap:1, health:4,  fame:8,  heat:-4,  text:'下场高尔夫，圈子里多了几个点头之交。' },
+  travel: { name:'出行',     cost:180000, ap:1, health:10, fame:12, heat:-6,  text:'走了一圈，眼界开了。' },
+  charity:{ name:'慈善晚宴', cost:300000, ap:1, health:0,  fame:16, heat:-12, text:'台上捐了一笔，报纸夸了两行。' }
+};
+function doAct(st, k){
+  if (busy(st) || st.ended) return st;
+  const a = ACTS[k];
+  if (st.cash < a.cost) { toast('现金不够。'); return st; }
+  if (st.ap < a.ap) { toast('今年没时间了。'); return st; }
+  st.cash -= a.cost;
+  st.health = clamp(st.health + a.health, 1, 100);
+  st.fame   = clamp(st.fame + a.fame, 0, 100);
+  st.heat   = clamp(st.heat + Math.round(a.heat * (1 - st.skills.nerve*.08)), 0, 100);
+  spendAP(st, a.ap);
+  log(st, a.text, 'good');
+  return st;
+}
+
+/* ---------------- 情报（耗行动力换信息） ---------------- */
+function intelFree(st){
+  return st.talent === 'sharp' && !st.intelFreeUsed;
+}
+function doIntel(st, kind){
+  if (busy(st) || st.ended) return st;
+  const cfg = INTEL[kind];
+  if (!cfg) return st;
+  const free = intelFree(st);
+  if (!free && st.ap < 1) { toast('今年没时间了。'); return st; }
+  const cost = 8000 + st.age * 600;
+  if (st.cash < cost) { toast('打听也要花钱。'); return st; }
+  st.cash -= cost;
+  if (free) st.intelFreeUsed = true;
+  else spendAP(st, 1);
+
+  if (kind === 'forecast') {
+    const pool = ALL_GOODS.filter(k => isUnlocked(st, k));
+    const picks = [];
+    const used = new Set();
+    for (let i = 0; i < 2 && pool.length; i++) {
+      const cand = pool.filter(k => !used.has(k));
+      if (!cand.length) break;
+      const g = pick(cand); used.add(g);
+      const dir = rnd() < 0.5 ? 'up' : 'down';
+      picks.push({ good: g, dir });
+    }
+    st.intelLog.push({ age: st.age, kind, picks });
+    log(st, `打听到：${picks.map(p => GOODS[p.good].name + (p.dir === 'up' ? '要涨' : '要跌')).join('、')}。`, 'good');
+  } else if (kind === 'verify') {
+    if (!st.rumors || !st.rumors.length) { log(st, '这阵子没什么传闻可核实。'); return st; }
+    st.rumors = st.rumors.map(r => Object.assign({}, r, { verified: true }));
+    const real = st.rumors.filter(r => r.truth).length;
+    log(st, `核实下来，${real}/${st.rumors.length} 条是真的。`, 'good');
+    st.intelLog.push({ age: st.age, kind, verified: st.rumors.length });
+  } else if (kind === 'rival') {
+    const pool = ALL_GOODS.filter(k => isUnlocked(st, k));
+    const g = pick(pool);
+    // 情报要真的有用：当场把这条货的行情抬一档
+    if (st.moods[g] !== 'frozen') {
+      st.moods[g] = 'boom';
+      st.prices[g] = Math.round(st.prices[g] * 1.45);
+    }
+    st.pendingEvent = {
+      id: '__intel_rival', title: '摸到的消息',
+      body: `圈里在抢 ${GOODS[g].name}，行情已经被抬起来了。`,
+      choices: [{ id: 'ok', label: '记下了' }]
+    };
+    log(st, `摸到风声：有人在抢${GOODS[g].name}，行情已起。`, 'good');
+  }
+  return st;
+}
+
+/* ---------------- 地下局 ---------------- */
+function den(st, stake){
+  if (busy(st) || st.ended) return st;
+  stake = Math.floor(stake);
+  if (stake <= 0 || st.cash < stake) return st;
+  if (st.denUsed || st.greyBan > 0) { toast('今年没这个机会。'); return st; }
+  if (st.ap < 1) { toast('今年没时间了。'); return st; }
+  st.cash -= stake; st.denUsed = true; spendAP(st, 1);
+  st.heat = clamp(st.heat + 12 + (st.origin==='rich'?4:0) - st.skills.nerve*2, 0, 100);
+  st.health = clamp(st.health - 3, 0, 100);
+  let p = .4 + st.fame/500 - st.heat/400;
+  if (st.climate==='winter') p -= .08;
+  if (st.climate==='sweep')  p += .05;
+  if (st.climate==='crackdown') p -= .15;
+  p += st.skills.nerve * .03;
+  if (rnd() < p) {
+    const win = Math.round(stake * (1.55 + rnd()*.9));
+    st.dirtyCash += win;
+    log(st, `地下局见分晓，不明账 +${fmt(win)}。`, 'good');
+  } else {
+    log(st, `地下局这一把没了 ${fmt(stake)}。`, 'bad');
+  }
+  return st;
+}
+
+/* ---------------- 议价（耗 1 点，本货今年买价降/卖价升） ---------------- */
+function bargain(st, good){
+  if (busy(st) || st.ended) return st;
+  if (st.ap < 1) { toast('今年没时间了。'); return st; }
+  if (bargainOf(st, good, 'buy') > 0) { toast('这一单已经谈过了。'); return st; }
+  const cost = Math.round(3000 + st.prices[good] * 1.2);
+  if (st.cash < cost) { toast('请客的钱都不够。'); return st; }
+  st.cash -= cost;
+  spendAP(st, 1);
+  const skill = st.skills.mouth;
+  const rate = clamp(0.03 + skill * 0.015 + rnd() * 0.04, 0.03, 0.14);
+  st.bargains[good] = { age: st.age, buy: rate, sell: rate };
+  log(st, `跟${GOODS[good].name}的卖家磨了半天，今年进出都便宜/多卖 ${(rate*100).toFixed(1)}%。`, 'good');
+  return st;
+}
+
+/* ---------------- 过账 ---------------- */
+function wash(st, amt){
+  if (busy(st) || st.ended) return st;
+  amt = Math.floor(amt);
+  if (amt <= 0 || amt > st.dirtyCash || st.wash || st.greyBan > 0) return st;
+  if (st.ap < 1) { toast('今年没时间了。'); return st; }
+  st.dirtyCash -= amt;
+  const fee = clamp(.16 + st.heat/350 + (st.climate==='crackdown'?.2:0), .12, .55);
+  const net = Math.round(amt * (1 - fee));
+  const wait = st.climate==='crackdown' ? 2 : 1;
+  st.wash = { net, wait };
+  st.heat = clamp(st.heat + 6 - st.skills.nerve*2, 0, 100);
+  spendAP(st, 1);
+  log(st, `过账 ${fmt(amt)}，折损后约 ${fmt(net)}，${wait} 年后到账面。`, 'warn');
+  return st;
+}
+
+/* ---------------- 订单 ---------------- */
+function fulfill(st, orderId){
+  if (busy(st) || st.ended) return st;
+  const o = st.orders.find(x => x.id === orderId);
+  if (!o) return st;
+  if (st.inventory[o.good] < o.qty) { toast(`货不够，还差 ${o.qty - st.inventory[o.good]}。`); return st; }
+  const unit = avgCost(st, o.good);
+  const gross = o.price * o.qty;
+  st.inventory[o.good] -= o.qty;
+  st.costBasis[o.good] = Math.max(0, st.costBasis[o.good] - unit*o.qty);
+  if (st.inventory[o.good] <= 0) { st.inventory[o.good]=0; st.costBasis[o.good]=0; }
+  st.cash += gross;
+  st.fame = clamp(st.fame + 3, 0, 100);
+  st.orders = st.orders.filter(x => x.id !== o.id);
+  st.ordersDone = (st.ordersDone||0) + 1;
+  if (st.ordersDone >= 5) unlock('orders5');
+  const p = gross - unit*o.qty;
+  log(st, `履约 ${GOODS[o.good].name} ×${o.qty}，进账 ${fmt(gross)}（${p>=0?'赚':'亏'} ${fmt(Math.abs(p))}）。`, 'good');
+  return st;
+}
+
+/* ---------------- 年度结算 ---------------- */
+function rollClimate(st){
+  st.yearsSinceBoom += 1;
+  const risk = .32 + (st.origin==='rich'?.12:0) + (MODES[st.mode].hard ? .22 : 0);
+  if (st.heat >= 72 && rnd() < risk) return 'crackdown';
+  if (st.yearsSinceBoom >= 7 && rnd() < .55) { st.yearsSinceBoom = 0; return pick(['web','house','pharma','sweep']); }
+  const c = pick(['plain','plain','plain','winter','sweep','web','house','pharma']);
+  if (c !== 'plain' && c !== 'winter') st.yearsSinceBoom = 0;
+  return c;
+}
+
+
+function partnerTick(st){
+  if (!st.partner) return;
+  const p = PARTNERS[st.partner];
+  if (st.heat > p.maxHeat) {
+    st.yearNotes.push(`${p.name}受不了风声，走了。`);
+    st.partner = null; st.fame = clamp(st.fame-6, 0, 100);
+    return;
+  }
+  switch (st.partner) {
+    case 'classmate': st.health = clamp(st.health+5,1,100); st.yearNotes.push('班花把日子过得稳，健康 +5。'); break;
+    case 'nurse': st.health = clamp(st.health+12,1,100); st.yearNotes.push('护士盯着作息，健康 +12。'); break;
+    case 'bro': {
+      const t = Math.round(18000 + st.fame*2400 + rnd()*40000);
+      st.cash += t; st.yearNotes.push(`大哥介绍生意，进账 ${fmt(t)}。`); break;
+    }
+    case 'landlady': {
+      if (st.house !== 'none') {
+        const t = Math.round(HOUSES[st.house].price * (st.climate==='house' ? .06 : .045));
+        st.cash += t; st.yearNotes.push(`收租 ${fmt(t)}。`);
+      } else st.yearNotes.push('包租婆帮你盯仓库。');
+      break;
+    }
+    case 'golddigger': {
+      const t = Math.round(st.cash*.07);
+      st.cash = Math.max(0, st.cash-t); st.fame = clamp(st.fame+7,0,100);
+      st.yearNotes.push(`场面费 ${fmt(t)}，名声 +7。`); break;
+    }
+    case 'star': {
+      const t = Math.round(Math.max(80000, st.cash*.04));
+      st.cash = Math.max(0, st.cash-t); st.fame = clamp(st.fame+10,0,100);
+      st.yearNotes.push(`偶像行程开销 ${fmt(t)}。`); break;
+    }
+  }
+}
+
+function companyTick(st){
+  let mult = (st.partner === 'star' ? 1.15 : 1) * (1 + st.skills.guanxi*.03);
+  if (st.boomYear === st.age) mult *= 2;
+  const hardRisk = MODES[st.mode].hard ? 1.35 : 1;
+  Object.keys(st.companies).forEach(k => {
+    const amt = st.companies[k] || 0;
+    if (amt <= 0) return;
+    const cfg = COMPANIES[k];
+    if (st.greyBan > 0) { st.yearNotes.push(`${cfg.name} 今年没法管，按兵不动。`); return; }
+    const talent = talentOf(st, k);
+    let o = cfg.risk * (1 - talent * 0.12);
+    let yMin = cfg.yieldMin * (1 + talent * 0.15);
+    let yMax = cfg.yieldMax * (1 + talent * 0.15);
+    if (cfg.climate && st.climate === cfg.climate) { yMin += .04; yMax += .08; o -= .04; }
+    if (st.climate === 'winter') { o += .12; yMin -= .03; }
+    const stance = st.stances[k] || 'hold';
+    if (stance === 'expand') {
+      yMax += .06; o += .1;
+      if (st.climate === 'winter') o += .08;
+    } else if (stance === 'draw') {
+      const t = Math.round(amt*.25);
+      st.cash += t;
+      st.companies[k] = amt - t;
+      st.yearNotes.push(`${cfg.name} 抽血 ${fmt(t)}。`);
+      if (st.companies[k] <= 0) { delete st.companies[k]; delete st.stances[k]; return; }
+      yMin *= .6; yMax *= .6; o -= .05;
+    }
+    const cur = st.companies[k] || 0;
+    if (rnd() < o*.28*hardRisk) {
+      const t = Math.round(cur*(.08+rnd()*.22));
+      st.companies[k] = Math.max(0, cur - t);
+      if (st.companies[k] <= 0) { delete st.companies[k]; delete st.stances[k]; }
+      st.yearNotes.push(`${cfg.name} 遇冷，账面缩水 ${fmt(t)}。`);
+      return;
+    }
+    const rate = (yMin + rnd()*Math.max(.01, yMax-yMin)) * mult;
+    const profit = Math.round(cur*rate);
+    st.cash += profit;
+    st.companies[k] = cur + Math.round(cur*rate*(stance==='expand'?.48:.30));
+    st.yearNotes.push(`${cfg.name} 分红 ${fmt(profit)}。`);
+  });
+}
+
+function accountTick(st){
+  ACCOUNT_KEYS.forEach(k => {
+    const v = st.account[k];
+    if (v <= 0) return;
+    const cfg = ACCOUNTS[k];
+    let mean = cfg.mean, vol = cfg.vol;
+    if (k==='pharma' && st.climate==='pharma') mean += .12;
+    if (k==='tech' && st.climate==='web') mean += .16;
+    if (k==='tech' && st.climate==='winter') mean -= .10;
+    if (k==='fund' && st.climate==='winter') mean -= .03;
+    if (st.climate==='crackdown') vol += .04;
+    if (MODES[st.mode].hard) vol += .05;
+    const r = mean + (rnd()*2-1)*vol;
+    const next = Math.max(0, Math.round(v*(1+r)));
+    const d = next - v;
+    st.account[k] = next;
+    const pct = Math.round(r*100);
+    st.yearNotes.push(`${cfg.name} 今年 ${pct>=0?'+':''}${pct}%（${d>=0?'+':''}${fmt(d)}）。`);
+  });
+}
+
+function washTick(st){
+  if (!st.wash) return;
+  if (st.climate==='crackdown' && rnd() < .4) {
+    const cut = Math.round(st.wash.net*.5);
+    st.wash.net -= cut;
+    st.yearNotes.push(`过账途中被卡住，到账少了 ${fmt(cut)}。`);
+    st.wash.wait += 1;
+  }
+  st.wash.wait -= 1;
+  if (st.wash.wait <= 0) {
+    st.cash += st.wash.net;
+    st.yearNotes.push(`过账到账面 ${fmt(st.wash.net)}。`);
+    st.wash = null;
+  } else {
+    st.yearNotes.push(`过账还要 ${st.wash.wait} 年。`);
+  }
+}
+
+function orderTick(st){
+  const expired = st.orders.filter(o => st.age >= o.deadline);
+  expired.forEach(o => {
+    st.yearNotes.push(`${GOODS[o.good].name} 的单子黄了。`);
+    st.fame = clamp(st.fame - 2, 0, 100);
+  });
+  st.orders = st.orders.filter(o => st.age < o.deadline);
+  if (st.age % 2 === 0 || st.orders.length === 0) genOrders(st);
+}
+
+function debtTick(st){
+  st.creditLine = creditLimit(st);
+  const due = interestDue(st);
+  if (st.debt <= 0) return;
+  if (st.cash >= due) {
+    st.cash -= due;
+    st.yearNotes.push(`利息 ${fmt(due)}。`);
+  } else {
+    const gap = due - st.cash;
+    st.cash = 0; st.debt += gap;
+    st.heat = clamp(st.heat + 6, 0, 100);
+    st.yearNotes.push(`付不出利息，欠款滚进本金 ${fmt(gap)}，风声也紧了。`);
+  }
+  if (st.debt > st.creditLine*1.8 + 80000) {
+    // 爆仓：强制变卖
+    let need = st.debt - st.creditLine;
+    ALL_GOODS.slice().sort((a,b)=> (st.inventory[b]*priceOf(st,b)) - (st.inventory[a]*priceOf(st,a))).forEach(g => {
+      if (need <= 0 || st.inventory[g] <= 0) return;
+      const unit = Math.round(priceOf(st,g)*.6);
+      if (unit <= 0) return;
+      const q = Math.min(st.inventory[g], Math.ceil(need/unit));
+      st.cash += unit*q; st.inventory[g] -= q;
+      need -= unit*q;
+      st.yearNotes.push(`被强制执行：${GOODS[g].name} ×${q} 按六折抵债。`);
+    });
+    if (st.cash > 0 && st.debt > 0) {
+      const pay = Math.min(st.cash, st.debt);
+      st.cash -= pay; st.debt -= pay;
+    }
+    if (st.debt > 0) {
+      // 还有资产就再撑一年，真的只剩债才清算
+      const salvage = goodsValue(st) + companyValue(st) + accountValue(st) + HOUSES[st.house].price + CARS[st.car].price;
+      if (salvage + st.cash <= st.debt * 0.35) {
+        st.ended = true; st.endReason = 'bankrupt';
+        unlock('bankrupt');
+        log(st, '资不抵债，这一局到此为止。', 'bad');
+        } else {
+        st.heat = clamp(st.heat + 8, 0, 100);
+        st.yearNotes.push('债主上门，被逼着卖了一轮，总算没断气。');
+        st.wasNearBankrupt = true;
+      }
+    }
+  }
+}
+
+function checkMilestones(st){
+  const nw = netWorth(st);
+  MILESTONES.forEach(m => {
+    if (nw >= m.at && !st.milestones.includes(m.name)) {
+      st.milestones.push(m.name);
+      st.fame = clamp(st.fame + m.fame, 0, 100);
+      st.cash += m.cash;
+      st.yearNotes.push(`里程碑：${m.name}（${m.reward}）。`);
+      if (m.at >= 1e5)  unlock('cash10w');
+      if (m.at >= 1e6)  unlock('cash100w');
+      if (m.at >= 1e7)  unlock('cash1000w');
+      if (m.at >= 1e8)  unlock('yi');
+    }
+  });
+}
+
+function checkEnd(st){
+  const nw = netWorth(st);
+  st.peak = Math.max(st.peak, nw);
+  st.peakHeat = Math.max(st.peakHeat || 0, st.heat);
+  if (nw >= GOAL && !st.reachedGoal) { st.reachedGoal = true; st.goalAge = st.age; }
+  if (st.health <= 0) {
+    st.ended = true; st.endReason = 'death';
+    st.pendingEvent = null; st.pendingReport = null;
+    log(st, '身体垮了。这一局到此为止。', 'bad');
+  } else if (st.age >= st.retireAge) {
+    st.ended = true; st.endReason = 'retire';
+    st.pendingEvent = null;
+    log(st, `到了 ${st.retireAge} 岁，该退休了。`, st.reachedGoal ? 'good' : 'neutral');
+    unlock('retire');
+    if (st.fame >= 90) unlock('fame90');
+    if (st.health >= 90) unlock('health90');
+    if (!st.everEvent) unlock('noEvent');
+    if (st.reachedGoal || nw >= GOAL) {
+      if (st.wasNearBankrupt) unlock('comeback');
+      unlock('retireYi');
+      if (st.debt <= 0) unlock('noDebtYi');
+      if (st.heat <= 20) unlock('cleanYi');
+      if (st.dirtyCash > 0 || st.wash) unlock('greyYi');
+    }
+  }
+}
+
+/* ---------------- 事件链：一次选择，后面几年都有回响 ---------------- */
+const CHAINS = {
+  audit: {
+    title: '税务审计',
+    body: '去年那笔税被翻出来了，审计组进驻。',
+    choices: [
+      { id: 'cooperate', label: '全程配合', hint: '补一笔，换清白' },
+      { id: 'stonewall', label: '硬扛不认', hint: '可能把事闹大' },
+      { id: 'relation',  label: '找人打招呼', hint: '花钱，看人脉' }
+    ]
+  },
+  summons: {
+    title: '一纸传唤',
+    body: '审计没按住，事情进了另一个程序。',
+    choices: [
+      { id: 'settle', label: '认罚了结', hint: '伤筋动骨但收尾' },
+      { id: 'fight',  label: '继续申辩', hint: '可能彻底翻车' }
+    ]
+  },
+  mentor_deal: {
+    title: '老总的合作',
+    body: '饭桌上那位真拿了个项目来，问你要不要跟。',
+    choices: [
+      { id: 'join',  label: '跟一票', hint: '出一笔，赌他靠谱' },
+      { id: 'pass',  label: '不掺和' }
+    ]
+  },
+  fame_trap: {
+    title: '名声反噬',
+    body: '人红了，早年的事被人翻出来讲。',
+    choices: [
+      { id: 'pr',    label: '花钱公关' },
+      { id: 'silent',label: '不作声' }
+    ]
+  }
+};
+
+/* 事件排队：同一年可能有多个事件想弹，避免互相覆盖导致静默丢失 */
+function queueEvent(st, ev){
+  if (!ev) return;
+  if (!st.pendingEvent) { st.pendingEvent = ev; return; }
+  if (!st.deferredEvents) st.deferredEvents = [];
+  if (st.deferredEvents.length >= 6) return;   // 防爆队列
+  st.deferredEvents.push(ev);
+}
+
+function drainDeferred(st){
+  if (!st.deferredEvents || !st.deferredEvents.length) return;
+  if (st.pendingEvent) return;
+  st.pendingEvent = st.deferredEvents.shift();
+}
+
+function pushChain(st, id, delay){
+  if (!CHAINS[id]) return;
+  if (!st.chains) st.chains = [];
+  st.chains.push({ id, dueAge: st.age + (delay || 1) });
+}
+
+/* 每年检查：到期的链转成待处理事件 */
+function tickChains(st){
+  if (!st.chains || !st.chains.length) return;
+  const due = st.chains.filter(c => c.dueAge <= st.age);
+  if (!due.length) return;
+  st.chains = st.chains.filter(c => c.dueAge > st.age);
+  // 一次只弹一个，剩下的顺延一年
+  const c = due[0];
+  const cfg = CHAINS[c.id];
+  if (!cfg) return;
+  due.slice(1).forEach(d => st.chains.push({ id: d.id, dueAge: st.age + 1 }));
+  queueEvent(st, { id: c.id, title: cfg.title, body: cfg.body, choices: cfg.choices, chain: true });
+}
+
+/* ---------------- 黑天鹅 ---------------- */
+function rollBlackSwan(st){
+  const chance = 0.07 + (MODES[st.mode].hard ? 0.03 : 0);
+  if (rnd() >= chance) return null;
+  return pick(BLACK_SWANS);
+}
+function applyBlackSwan(st, swan){
+  const notes = [];
+  switch (swan.id) {
+    case 'market_crash':
+      ACCOUNT_KEYS.forEach(k => {
+        if (st.account[k] > 0) {
+          const loss = Math.round(st.account[k] * 0.30);
+          st.account[k] -= loss; notes.push(`${ACCOUNTS[k].name} 亏 ${fmt(loss)}`);
+        }
+      });
+      notes.push('账户合计缩水三成。');
+      break;
+    case 'policy_boom':
+      st.boomYear = st.age;
+      notes.push('今年公司分红翻倍。');
+      break;
+    case 'nationwide':
+      st.greyPenalty = st.age;
+      st.heat = clamp(st.heat + 15, 0, 100);
+      notes.push('灰色买卖收益腰斩，热度 +15。');
+      break;
+    case 'sector_boom': {
+      const pool = ALL_GOODS.filter(k => !GOODS[k].grey);
+      const g = pick(pool);
+      st.prices[g] = Math.round(st.prices[g] * 1.8);
+      st.moods[g] = 'boom';
+      notes.push(`${GOODS[g].name} 被炒起来了。`);
+      break;
+    }
+    case 'health_hit':
+      st.health = clamp(st.health - 20, 0, 100);
+      notes.push('健康 -20。');
+      break;
+    case 'windfall': {
+      const amt = Math.round(30000 + rnd() * 270000);
+      st.cash += amt;
+      notes.push(`一笔旧账回来 ${fmt(amt)}。`);
+      break;
+    }
+  }
+  notes.forEach(n => st.yearNotes.push(n));
+  return notes;
+}
+
+/* ---------------- 伴侣支线：每个伴侣一件专属事 ---------------- */
+const PARTNER_EVENTS = {
+  classmate: { title:'她说想开个小店', body:'班花想把日子过出点自己的样子。',
+    choices:[
+      { id:'fund', label:'拿钱支持', eff:{ cashPct:-0.06, partner:8, fame:3, note:'店开起来了，她高兴了很久。' } },
+      { id:'no',   label:'劝她安稳', eff:{ partner:-3, note:'她没再提，但话少了。' } }
+    ]},
+  nurse: { title:'她值夜班', body:'护士姐姐连着上了半个月夜班，人瘦了一圈。',
+    choices:[
+      { id:'help', label:'让她辞职歇着', eff:{ cashPct:-0.03, partner:6, health:6, note:'她歇下来了，也把你照顾得更细。' } },
+      { id:'no',   label:'随她', eff:{ health:-3, note:'两个人都在硬撑。' } }
+    ]},
+  bro: { title:'大哥要借个名字', body:'大哥说有个公司想借你的名字挂一挂。',
+    choices:[
+      { id:'lend', label:'借', eff:{ chance:0.55, heat:12, fame:5,
+        good:{ cashPct:0.10, note:'走了一笔，分你一份。' },
+        bad:{ cashPct:-0.08, heat:12, note:'出事挂你头上。' } } },
+      { id:'no',   label:'不借', eff:{ partner:-6, note:'他脸沉了一下，没说什么。' } }
+    ]},
+  landlady: { title:'房子要翻新', body:'包租婆说几套老房子该整一整了。',
+    choices:[
+      { id:'invest', label:'投钱翻新', eff:{ cashPct:-0.07, fame:4, partner:6, note:'房子新了，租金也涨了。' } },
+      { id:'no',     label:'先不动', eff:{ partner:-4, note:'她觉得你不上心。' } }
+    ]},
+  golddigger: { title:'她看上一个包', body:'拜金女郎说限量款，要排队。',
+    choices:[
+      { id:'buy',  label:'买', eff:{ cashPct:-0.05, fame:8, partner:5, note:'她挽着你笑了一路。' } },
+      { id:'no',   label:'不买', eff:{ partner:-8, fame:-2, note:'她冷了你一阵。' } }
+    ]},
+  star: { title:'有个通告要出国', body:'当红偶像说有个戏要去外地拍半年。',
+    choices:[
+      { id:'go',   label:'陪她去', eff:{ cashPct:-0.04, fame:10, partner:6, note:'镜头扫到你，名声也涨。' } },
+      { id:'stay', label:'让她自己飞', eff:{ partner:-5, note:'聚少离多，电话也少了。' } }
+    ]}
+};
+
+/* ---------------- 通用事件池（数据驱动） ----------------
+   每个 choice 带 eff，由 applyEffect 统一结算，避免为每个事件写一段分支。 */
+const GENERIC_EVENTS = [
+  { id:'loan_friend', title:'老同学开口', body:'多年没联系的同学找上门，说缺点周转。',
+    choices:[
+      { id:'lend', label:'借他一笔', hint:'也许能落个人情',
+        eff:{ cashPct:-0.08, chance:0.5, fame:4,
+          good:{ cashPct:0.12, note:'他连本带利还了，还带了句谢谢。' },
+          bad:{ note:'人没影了，钱也没影了。' } } },
+      { id:'refuse', label:'装没看见', eff:{ fame:-2, note:'省了钱，少个朋友。' } }
+    ]},
+  { id:'relative', title:'亲戚求助', body:'老家来的亲戚说孩子要上学，问你借点。',
+    choices:[
+      { id:'give', label:'给一笔', eff:{ cashPct:-0.05, fame:8, note:'老家那边都念你的好。' } },
+      { id:'small', label:'意思一下', eff:{ cashPct:-0.01, fame:2, note:'给了个数，面子上过得去。' } },
+      { id:'no', label:'婉拒', eff:{ fame:-4, note:'亲戚走了，脸色不太好看。' } }
+    ]},
+  { id:'forum', title:'行业论坛', body:'有个闭门会，去的话能听到点真东西。',
+    choices:[
+      { id:'go', label:'买张票进去', eff:{ cashPct:-0.02, heat:-3,
+        good:{ note:'听到一条准信，路走宽了。', rumorBoost:true } } },
+      { id:'skip', label:'不去', eff:{ note:'省了事，也没听到什么。' } }
+    ]},
+  { id:'broker', title:'中介上门', body:'一个人说有渠道拿到便宜的货，要先付定金。',
+    choices:[
+      { id:'trust', label:'信他一回', eff:{ cashPct:-0.06, chance:0.45,
+        good:{ cashPct:0.18, note:'这单是真的，货到手就赚了。' },
+        bad:{ note:'定金打了水漂。' } } },
+      { id:'verify', label:'先查一查', eff:{ cashPct:-0.005, note:'查完发现是假的，只花了点跑腿钱。' } },
+      { id:'no', label:'不理', eff:{ note:'没理他。' } }
+    ]},
+  { id:'staff_leave', title:'骨干要走', body:'公司里最懂行的那个人递了辞呈。', cond: st => Object.keys(st.companies).length > 0,
+    choices:[
+      { id:'raise', label:'加薪留人', eff:{ cashPct:-0.04, note:'加薪留下了，班子还在。', talentKeep:true } },
+      { id:'letgo', label:'随他去', eff:{ talentLoss:true, note:'人走了，班子弱了一截。' } }
+    ]},
+  { id:'client_breach', title:'客户毁约', body:'谈好的单子对方突然不要了。',
+    cond: st => (st.orders || []).length > 0,
+    choices:[
+      { id:'sue', label:'走法律', eff:{ cashPct:-0.03, chance:0.5,
+        good:{ cashPct:0.08, note:'赔款到账。' }, bad:{ note:'官司拖了很久，没要到钱。' } } },
+      { id:'accept', label:'认了', eff:{ fame:-3, note:'货压在手里，只能认。' } }
+    ]},
+  { id:'price_war', title:'同行压价', body:'有人在你做的货上砸价抢客。',
+    choices:[
+      { id:'fight', label:'跟着降', eff:{ cashPct:-0.05, heat:2, note:'打了一轮价格战，谁都没赚到。' } },
+      { id:'hold', label:'不跟', eff:{ fame:2, note:'守住了价，少做几单。' } }
+    ]},
+  { id:'influencer', title:'网红带货', body:'一个主播说能帮你把货推一波，要抽成。',
+    choices:[
+      { id:'pay', label:'让他带', eff:{ cashPct:-0.03, chance:0.6, fame:14, heat:6,
+        good:{ note:'爆了一波，名声也起来了。' }, bad:{ note:'没带起来，抽成照付。' } } },
+      { id:'no', label:'不花这钱', eff:{ note:'没做。' } }
+    ]},
+  { id:'subsidy', title:'政策补贴', body:'有笔补贴可以申报，但要走流程。', cond: st => Object.keys(st.companies).length > 0,
+    choices:[
+      { id:'apply', label:'认真申报', eff:{ cashPct:0.06, note:'批下来了。' } },
+      { id:'skip', label:'懒得弄', eff:{ note:'放弃了。' } }
+    ]},
+  { id:'checkup', title:'体检报告', body:'报告上几个指标飘红，医生让你注意。',
+    choices:[
+      { id:'treat', label:'认真治', eff:{ health:14, cashPct:-0.03, note:'调理了一阵，指标回来了。' } },
+      { id:'ignore', label:'先扛着', eff:{ health:-8, note:'没当回事。' } }
+    ]},
+  { id:'school', title:'孩子上学', body:'到了要择校的时候，学费不是小数。', cond: st => !!st.partner,
+    choices:[
+      { id:'best', label:'上最好的', eff:{ cashPct:-0.10, fame:6, partner:4, note:'孩子进了好学校。' } },
+      { id:'normal', label:'就近读', eff:{ cashPct:-0.02, note:'普普通通也挺好。' } }
+    ]},
+  { id:'demolish', title:'老宅拆迁', body:'老家的房子要拆，补一笔钱。',
+    choices:[
+      { id:'take', label:'拿钱', eff:{ cashPct:0.10, note:'一笔补偿到账。' } },
+      { id:'fight', label:'多要点', eff:{ chance:0.5,
+        good:{ cashPct:0.20, note:'谈下来多了一倍。' },
+        bad:{ cashPct:0.04, note:'拖了两年，只多了一点点。' } } }
+    ]},
+  { id:'lawsuit', title:'官司缠身', body:'一桩旧合同被人翻出来起诉。',
+    choices:[
+      { id:'settle', label:'花钱和解', eff:{ cashPct:-0.08, heat:-5, note:'和解了，没留下记录。' } },
+      { id:'fight', label:'奉陪到底', eff:{ chance:0.55, cashPct:-0.04,
+        good:{ note:'赢了。' }, bad:{ cashPct:-0.15, fame:-6, note:'输了，赔了一大笔。' } } }
+    ]},
+  { id:'bank_call', title:'银行抽贷', body:'银行说要提前收贷。', cond: st => st.debt > 0,
+    choices:[
+      { id:'repay', label:'想办法还上', eff:{ cashPct:-0.15, note:'还了一部分，缓过来了。' } },
+      { id:'negotiate', label:'去谈', eff:{ chance:0.5, heat:4,
+        good:{ note:'谈成了，展期一年。' },
+        bad:{ heat:10, note:'谈崩了，风声也起来了。' } } }
+    ]},
+  { id:'antique', title:'古董捡漏', body:'一个摊子上有件东西，摊主说是老物件。',
+    choices:[
+      { id:'buy', label:'买下来', eff:{ cashPct:-0.03, chance:0.3,
+        good:{ cashPct:0.35, note:'真品，转手就翻了几倍。' },
+        bad:{ note:'看走眼了，是个仿的。' } } },
+      { id:'pass', label:'不碰', eff:{ note:'没碰。' } }
+    ]},
+  { id:'charity_list', title:'慈善榜', body:'有人来问要不要上个榜单。',
+    choices:[
+      { id:'donate', label:'捐一笔', eff:{ cashPct:-0.06, fame:16, heat:-8, note:'榜上有名，风向也好了。' } },
+      { id:'decline', label:'不参和', eff:{ note:'没捐。' } }
+    ]},
+  { id:'peer_report', title:'同行举报', body:'有人把你的底细递给了上面。',
+    choices:[
+      { id:'cooperate', label:'主动交代', eff:{ heat:-12, cashPct:-0.05, note:'交了点钱，事按下了。' } },
+      { id:'deny', label:'一概不认', eff:{ heat:12, chance:0.6,
+        good:{ note:'没查出什么。' }, bad:{ cashPct:-0.10, fame:-8, note:'被查实，罚了一笔。' } } }
+    ]},
+  { id:'abroad', title:'出国看看', body:'有个考察团，出去一趟不便宜。',
+    choices:[
+      { id:'go', label:'去看看', eff:{ cashPct:-0.05, fame:10, health:4, note:'开了眼界，也认识了些人。' } },
+      { id:'no', label:'不去', eff:{ note:'没去。' } }
+    ]},
+  { id:'friend_startup', title:'老友创业', body:'朋友拉你入股他的新项目。',
+    choices:[
+      { id:'invest', label:'投一笔', eff:{ cashPct:-0.07, chance:0.4,
+        good:{ cashPct:0.25, fame:5, note:'做成了，你的那份也跟着涨。' },
+        bad:{ note:'烧完了，没下文。' } } },
+      { id:'pass', label:'不投', eff:{ note:'没投。' } }
+    ]},
+  { id:'industry_winter', title:'行业寒冬', body:'整条线都冷下来了。',
+    choices:[
+      { id:'cut', label:'收缩', eff:{ cashPct:-0.03, companyCut:0.08, note:'砍了点盘子，保住了现金。' } },
+      { id:'hold', label:'硬撑', eff:{ chance:0.5, companyCut:0.18,
+        good:{ note:'熬过去了。' }, bad:{ cashPct:-0.06, note:'撑得很辛苦。' } } }
+    ]},
+  { id:'media_black', title:'有人抹黑', body:'网上开始有些关于你的说法。',
+    choices:[
+      { id:'pr', label:'公关', eff:{ cashPct:-0.04, fame:3, note:'压下去了。' } },
+      { id:'ignore', label:'不回应', eff:{ fame:-10, note:'越传越离谱。' } }
+    ]},
+  { id:'old_debt', title:'旧账找上门', body:'一笔多年前的欠款，对方拿着字据来了。',
+    choices:[
+      { id:'pay', label:'认账还钱', eff:{ cashPct:-0.09, fame:3, note:'还了，落个干净。' } },
+      { id:'dispute', label:'不认', eff:{ chance:0.5, heat:6,
+        good:{ note:'对方没证据，走了。' }, bad:{ cashPct:-0.12, note:'闹到最后还是赔了。' } } }
+    ]},
+  { id:'apprentice', title:'带个徒弟', body:'有个年轻人想跟你学做这行。',
+    choices:[
+      { id:'teach', label:'带一带', eff:{ cashPct:-0.01, fame:6, note:'教了些东西，圈里说你厚道。' } },
+      { id:'no', label:'没工夫', eff:{ note:'没带。' } }
+    ]},
+  { id:'warehouse_fire', title:'仓库出事', body:'仓库那边传来消息，说进了水。',
+    choices:[
+      { id:'repair', label:'花钱补救', eff:{ cashPct:-0.05, note:'抢出来大半，损失不大。' } },
+      { id:'wait', label:'先看看', eff:{ chance:0.5,
+        good:{ note:'没大事。' }, bad:{ goodsLoss:0.25, note:'一批货泡了。' } } }
+    ]},
+  { id:'gamble_tip', title:'一个稳赚的消息', body:'有人拍胸脯说有条必胜的路子。',
+    choices:[
+      { id:'bet', label:'押一把', eff:{ cashPct:-0.06, chance:0.35,
+        good:{ cashPct:0.30, note:'真让他说中了。' },
+        bad:{ note:'哪有什么必胜。' } } },
+      { id:'no', label:'不碰', eff:{ note:'没碰。' } }
+    ]},
+  { id:'mentor_old', title:'老领导退休', body:'当年提携过你的人退下来了，要不要去看看。',
+    choices:[
+      { id:'visit', label:'登门拜访', eff:{ cashPct:-0.01, fame:7, note:'话说得投机，人情还在。' } },
+      { id:'send', label:'托人送份礼', eff:{ cashPct:-0.02, fame:3, note:'礼到了，人没到。' } },
+      { id:'no', label:'算了', eff:{ fame:-2, note:'没去。' } }
+    ]},
+  { id:'exam', title:'行业资质', body:'有个资质考试，过了能接更大的单。',
+    choices:[
+      { id:'take', label:'去考', eff:{ cashPct:-0.02, chance:0.6, fame:8,
+        good:{ note:'过了，路子宽了一截。' }, bad:{ note:'差了几分，明年再来。' } } },
+      { id:'skip', label:'不考', eff:{ note:'没考。' } }
+    ]}
+];
+
+/* 结算通用效果 */
+function applyEffect(st, eff){
+  const notes = [];
+  if (!eff) return notes;
+  let chosen = eff;
+  if (eff.chance !== undefined) {
+    chosen = rnd() < eff.chance ? Object.assign({}, eff, eff.good || {}) : Object.assign({}, eff, eff.bad || {});
+  }
+  if (chosen.cashPct) {
+    let c = Math.round(st.cash * chosen.cashPct);
+    // 穷的时候没什么可失去的：早期不被按比例抽干
+    if (c < 0 && st.cash < 30000) c = 0;
+    if (c < 0) st.cash = Math.max(0, st.cash + c);
+    else st.cash += c;
+    if (Math.abs(c) >= 1000) notes.push(`${c > 0 ? '进账' : '花掉'} ${fmt(Math.abs(c))}。`);
+    else if (chosen.cashPct < 0) notes.push('你也拿不出什么。');
+  }
+  if (chosen.fame) st.fame = clamp(st.fame + chosen.fame, 0, 100);
+  if (chosen.heat) st.heat = clamp(st.heat + chosen.heat, 0, 100);
+  if (chosen.health) st.health = clamp(st.health + chosen.health, 0, 100);
+  if (chosen.partner) {
+    st.partnerAffinity = (st.partnerAffinity || 0) + chosen.partner;
+  }
+  if (chosen.dirty) st.dirtyCash += chosen.dirty;
+  if (chosen.companyCut) {
+    Object.keys(st.companies).forEach(k => {
+      const v = st.companies[k] || 0;
+      st.companies[k] = Math.max(0, v - Math.round(v * chosen.companyCut));
+      if (st.companies[k] <= 0) { delete st.companies[k]; delete st.stances[k]; }
+    });
+  }
+  if (chosen.goodsLoss) {
+    ALL_GOODS.forEach(k => {
+      if (st.inventory[k] > 0) {
+        const lost = Math.ceil(st.inventory[k] * chosen.goodsLoss);
+        st.inventory[k] -= lost;
+        st.costBasis[k] = Math.max(0, st.costBasis[k] * (1 - chosen.goodsLoss));
+      }
+    });
+  }
+  if (chosen.talentLoss) {
+    const keys = Object.keys(st.companyTalent || {});
+    if (keys.length) {
+      const k = pick(keys);
+      if (st.companyTalent[k] > 0) st.companyTalent[k] -= 1;
+    }
+  }
+  if (chosen.talentKeep) { /* 加薪保住，无额外效果 */ }
+  if (chosen.rumorBoost) {
+    genRumors(st);
+    if (st.rumors && st.rumors.length) st.rumors[0].truth = true;
+  }
+  const note = chosen.note || eff.note;
+  if (note) notes.push(note);
+  return notes;
+}
+
+/* ---------------- 事件 ---------------- */
+function maybeEvent(st){
+  const pool = [
+    { id:'reunion', title:'同学聚会',
+      body: st.hooks.favor ? '当年请过客的人又来了，这次带了条路子。' : '高中同学组局。要不要撑场面？',
+      choices: st.hooks.favor
+        ? [{id:'use', label:'把人情用掉', hint:'一笔现金'}, {id:'keep', label:'先欠着'}]
+        : [{id:'pay', label:'请客买单', hint:'花钱，留人情'}, {id:'skip', label:'找借口溜走'}] },
+    { id:'flu', title:'流感季', body:'整栋楼都在咳嗽。',
+      choices:[{id:'hospital', label:'住院观察', hint:'花钱保命'}, {id:'tough', label:'吃点药扛过去'}] },
+    { id:'tax', title: st.heat>=50 ? '有人盯流水' : '税务约谈',
+      body: st.heat>=50 ? '风声比往年紧。' : '补税还是拖一拖？',
+      choices:[{id:'pay', label:'老实补税'}, {id:'delay', label:'先拖着'}] },
+    { id:'mentor', title:'贵人吃饭', body:'一位老总请你吃饭。',
+      choices:[{id:'yes', label:'去'}, {id:'no', label:'婉拒'}] }
+  ];
+  if (st.heat >= 40) pool.push({ id:'mark', title:'有人递话', body:'说你手上不干净。塞一笔还是硬刚？',
+    choices:[{id:'pay', label:'塞一笔了事'}, {id:'no', label:'不认'}] });
+  if (['web','pharma','house'].includes(st.climate)) pool.push({ id:'wind', title:'风口还在',
+    body:'要不要把闲钱再押一截到对应账户？', choices:[{id:'yes', label:'加一笔'}, {id:'no', label:'到此为止'}] });
+  if (st.debt > 0 && rnd() < .5) pool.push({ id:'collect', title:'上门催债',
+    body:`逾期风险 ${fmt(st.debt)}。先还一截稳住？`,
+    choices:[{id:'pay', label:'还一部分'}, {id:'stall', label:'拖一拖'}] });
+  if (st.fame >= 35 && rnd() < .6) pool.push({ id:'talk', title:'采访邀约',
+    body:'地方台想给你做个片子。',
+    choices:[{id:'yes', label:'上镜', hint:'名声 + 热度'}, {id:'no', label:'低调推掉'}] });
+  if (st.fame >= 55 && rnd() < .18) {
+    pushChain(st, 'fame_trap', 1);
+  }
+  GENERIC_EVENTS.forEach(ev => {
+    if (ev.cond && !ev.cond(st)) return;
+    if (!pool.some(p => p.id === ev.id)) pool.push(ev);
+  });
+  // 恋爱中才会出现的专属支线
+  if (st.partner && PARTNER_EVENTS[st.partner]) {
+    const pe = PARTNER_EVENTS[st.partner];
+    if (!st.seenPartnerEvents) st.seenPartnerEvents = {};
+    if (!st.seenPartnerEvents[st.partner]) {
+      pool.push({ id: '__partner_' + st.partner, title: pe.title, body: pe.body, choices: pe.choices });
+    }
+  }
+  if (rnd() < .34) return pick(pool);
+  return null;
+}
+
+function applyEvent(st, choiceId){
+  const ev = st.pendingEvent;
+  if (!ev) return st;
+  st.pendingEvent = null;
+  const notes = [];
+  switch (ev.id) {
+    case 'reunion': {
+      if (choiceId === 'pay') {
+        const c = Math.max(6000, Math.round(st.cash*.03));
+        st.cash = Math.max(0, st.cash-c);
+        st.fame = clamp(st.fame+8,0,100); st.hooks.favor = true;
+        notes.push(`请客 ${fmt(c)}。三年内这条人情还在。`);
+      } else if (choiceId === 'use') {
+        const c = 80000 + Math.floor(rnd()*220000);
+        st.cash += c; st.hooks.favor = false;
+        notes.push(`人情兑现 ${fmt(c)}。`);
+      } else if (choiceId === 'keep') notes.push('人情还留着。');
+      else { st.fame = clamp(st.fame-3,0,100); notes.push('聚会没去。'); }
+      break;
+    }
+    case 'flu': {
+      const nurse = st.partner === 'nurse';
+      if (choiceId === 'hospital') {
+        let c = 28000 + Math.round((100-st.health)*400);
+        if (nurse) c = Math.round(c*.5);
+        st.cash = Math.max(0, st.cash-c);
+        st.health = clamp(st.health+18,1,100);
+        notes.push(`住院 ${fmt(c)}。`);
+      } else {
+        st.health = clamp(st.health-(12+Math.floor(rnd()*10)),0,100);
+        notes.push('硬扛流感。');
+      }
+      break;
+    }
+    case 'tax': {
+      if (choiceId === 'pay') {
+        const c = Math.round(Math.max(3000, (st.cash+st.dirtyCash*.3)*(st.heat>=50?.07:.04)));
+        st.cash = Math.max(0, st.cash-c);
+        st.heat = clamp(st.heat-6,0,100);
+        notes.push(`补税 ${fmt(c)}。`);
+      } else {
+        st.fame = clamp(st.fame-8,0,100);
+        st.heat = clamp(st.heat+8,0,100);
+        if (rnd() < .4 + st.heat/200 - st.skills.nerve*.05) {
+          const c = Math.round(st.cash*.12);
+          st.cash = Math.max(0, st.cash-c);
+          notes.push(`拖税被罚 ${fmt(c)}。`);
+        } else notes.push('拖过去了。');
+        pushChain(st, 'audit', 1);
+      }
+      break;
+    }
+    case 'mentor': {
+      if (choiceId === 'yes') {
+        st.cash = Math.max(0, st.cash-12000);
+        if (st.cash>=0 && rnd() < .55 + st.skills.guanxi*.03) {
+          const c = 40000 + Math.floor(rnd()*180000);
+          st.cash += c; st.fame = clamp(st.fame+5,0,100);
+          notes.push(`饭局带回 ${fmt(c)}。`);
+          pushChain(st, 'mentor_deal', 1);
+        } else notes.push('饭局没谈成。');
+      } else notes.push('婉拒了。');
+      break;
+    }
+    case 'mark': {
+      if (choiceId === 'pay') {
+        const c = Math.round(Math.max(20000, st.cash*.08));
+        st.cash = Math.max(0, st.cash-c);
+        st.heat = clamp(st.heat-10,0,100); st.hooks.mark = true;
+        notes.push(`塞了 ${fmt(c)}，风声小一点。`);
+      } else {
+        st.heat = clamp(st.heat+14,0,100);
+        notes.push('硬刚。热度上去了。');
+      }
+      break;
+    }
+    case 'wind': {
+      if (choiceId === 'yes') {
+        const target = st.climate==='pharma' ? 'pharma' : st.climate==='house' ? 'fund' : 'tech';
+        const amt = Math.min(st.cash, Math.max(5000, Math.round(st.cash*.25)));
+        if (amt >= 1000) {
+          st.cash -= amt; st.account[target] += amt; st.accountCost[target] += amt;
+          notes.push(`又往${ACCOUNTS[target].name}丢了 ${fmt(amt)}。`);
+        }
+      } else notes.push('这波你停手了。');
+      break;
+    }
+    case 'collect': {
+      if (choiceId === 'pay') {
+        const amt = Math.min(st.cash, Math.round(st.debt*.3)+1000);
+        st.cash -= amt; st.debt -= amt;
+        st.heat = clamp(st.heat-4,0,100);
+        notes.push(`先还了 ${fmt(amt)}，对方脸色好看些。`);
+      } else {
+        st.heat = clamp(st.heat+10,0,100);
+        st.fame = clamp(st.fame-4,0,100);
+        notes.push('拖住了，名声和风声都不太好看。');
+      }
+      break;
+    }
+    case 'audit': {
+      if (choiceId === 'cooperate') {
+        const c = Math.round(Math.max(20000, (st.cash + st.dirtyCash) * 0.10));
+        st.cash = Math.max(0, st.cash - c);
+        st.heat = clamp(st.heat - 15, 0, 100);
+        notes.push(`补了 ${fmt(c)}，事情按下了。`);
+      } else if (choiceId === 'stonewall') {
+        st.heat = clamp(st.heat + 12, 0, 100);
+        notes.push('硬扛着，风声更紧了。');
+        if (rnd() < 0.55) pushChain(st, 'summons', 1);
+      } else {
+        const c = Math.round(Math.max(50000, st.cash * 0.06));
+        st.cash = Math.max(0, st.cash - c);
+        st.heat = clamp(st.heat - 10, 0, 100);
+        if (rnd() < 0.4 + st.skills.guanxi * 0.08) {
+          notes.push(`托了人，花了 ${fmt(c)}，没下文了。`);
+        } else {
+          notes.push(`钱花了 ${fmt(c)}，事却没办成。`);
+          pushChain(st, 'summons', 1);
+        }
+      }
+      break;
+    }
+    case 'summons': {
+      if (choiceId === 'settle') {
+        const c = Math.round(Math.max(80000, (st.cash + st.dirtyCash) * 0.18));
+        st.cash = Math.max(0, st.cash - c);
+        st.heat = clamp(st.heat - 20, 0, 100);
+        st.fame = clamp(st.fame - 8, 0, 100);
+        notes.push(`认罚 ${fmt(c)}，划清界限。`);
+      } else {
+        const c = Math.round(st.cash * 0.35);
+        st.cash = Math.max(0, st.cash - c);
+        st.heat = clamp(st.heat + 20, 0, 100);
+        st.fame = clamp(st.fame - 15, 0, 100);
+        st.greyBan = Math.max(st.greyBan, 1);
+        notes.push(`申辩被驳回，罚没 ${fmt(c)}，一年不能碰公司。`);
+      }
+      break;
+    }
+    case 'mentor_deal': {
+      if (choiceId === 'join') {
+        const stake = Math.round(Math.max(30000, st.cash * 0.15));
+        st.cash = Math.max(0, st.cash - stake);
+        if (rnd() < 0.5 + st.skills.guanxi * 0.05) {
+          const back = Math.round(stake * (2 + rnd() * 2));
+          st.cash += back;
+          st.fame = clamp(st.fame + 6, 0, 100);
+          notes.push(`项目成了，拿回 ${fmt(back)}。`);
+        } else {
+          notes.push(`项目黄了，${fmt(stake)} 打了水漂。`);
+        }
+      } else {
+        notes.push('没掺和，落个清静。');
+      }
+      break;
+    }
+    case 'fame_trap': {
+      if (choiceId === 'pr') {
+        const c = Math.round(Math.max(30000, st.cash * 0.05));
+        st.cash = Math.max(0, st.cash - c);
+        st.fame = clamp(st.fame + 4, 0, 100);
+        notes.push(`公关花了 ${fmt(c)}，舆论压下去一半。`);
+      } else {
+        st.fame = clamp(st.fame - 12, 0, 100);
+        notes.push('没回应，名声掉了不少。');
+      }
+      break;
+    }
+    case '__crisis': {
+      const k = ev.companyKey;
+      const loss = ev.lossAmount || 0;
+      const talent = talentOf(st, k);
+      if (choiceId === 'fix') {
+        const c = Math.round(loss * 0.4);
+        st.cash = Math.max(0, st.cash - c);
+        notes.push(`砸了 ${fmt(c)} 把事情按下去。`);
+      } else if (choiceId === 'cut') {
+        st.companies[k] = Math.max(0, (st.companies[k] || 0) - Math.round(loss * 0.6));
+        notes.push(`认了 ${fmt(Math.round(loss * 0.6))} 的亏，盘子缩水。`);
+      } else {
+        const save = rnd() < 0.25 + talent * 0.18;
+        if (save) notes.push('班子顶住了，没伤筋骨。');
+        else {
+          st.companies[k] = Math.max(0, (st.companies[k] || 0) - loss);
+          st.fame = clamp(st.fame - 4, 0, 100);
+          notes.push(`没压住，亏了 ${fmt(loss)}，名声也受影响。`);
+        }
+      }
+      if (!st.companies[k] || st.companies[k] <= 0) {
+        delete st.companies[k]; delete st.stances[k];
+        if (st.companyTalent) delete st.companyTalent[k];
+        notes.push('这家公司没了。');
+      }
+      break;
+    }
+    case 'talk': {
+      if (choiceId === 'yes') {
+        st.fame = clamp(st.fame+12,0,100);
+        st.heat = clamp(st.heat+8,0,100);
+        notes.push('上了镜，名声 +12，也有点扎眼。');
+      } else notes.push('推掉了采访，图个清静。');
+      break;
+    }
+    default: {
+      if (ev.id && ev.id.indexOf('__partner_') === 0) {
+        const who = ev.id.slice('__partner_'.length);
+        const pe = PARTNER_EVENTS[who];
+        if (pe) {
+          const ch = pe.choices.find(c => c.id === choiceId);
+          applyEffect(st, ch && ch.eff).forEach(n => notes.push(n));
+          if (!st.seenPartnerEvents) st.seenPartnerEvents = {};
+          st.seenPartnerEvents[who] = true;
+          // 伴侣好感太差会走人
+          if (typeof st.partnerAffinity === 'number' && st.partnerAffinity <= -8) {
+            notes.push(`${PARTNERS[who].name} 走了。`);
+            st.partner = null;
+          }
+        }
+        break;
+      }
+      const cfg = GENERIC_EVENTS.find(c => c.id === ev.id);
+      if (cfg) {
+        const ch = cfg.choices.find(c => c.id === choiceId);
+        applyEffect(st, ch && ch.eff).forEach(n => notes.push(n));
+      }
+    }
+  }
+  notes.forEach(n => { st.yearNotes.push(n); log(st, n, /进账|兑现|赚/.test(n) ? 'good' : 'neutral'); });
+  checkMilestones(st);
+  checkEnd(st);
+  return st;
+}
+
+/* ---------------- 年度推进 ---------------- */
+function nextYear(st){
+  if (st.ended || st.pendingEvent || (st.pendingReport && !st.ended)) return st;
+  const before = netWorth(st);
+  st.yearNotes = [];
+  st.age += 1;
+  st.datedThisYear = false;
+  st.denUsed = false;
+  st.ap = st.maxAp;
+  st.intelFreeUsed = false;
+  if (st.greyBan > 0) st.greyBan -= 1;
+  st.climate = rollClimate(st);
+  st.yearNotes.push(`年景：${CLIMATES[st.climate].name}。${CLIMATES[st.climate].blurb}`);
+
+  // 健康
+  let drain = st.house === 'none' ? 4 : 2;
+  if (st.age > 55) drain += 2;
+  else if (st.age > 45) drain += 1;
+  if (st.climate === 'winter' && st.partner !== 'nurse') drain += 1;
+  if (st.skills.nerve > 0) drain = Math.max(1, drain - Math.floor(st.skills.nerve/2));
+  if (st.talent === 'iron') drain = Math.max(1, drain - 1);
+  if (st.talent === 'frugal') drain = Math.max(1, Math.round(drain * 0.8));
+  st.health = clamp(st.health - drain, 0, 100);
+
+  // 严打
+  if (st.heat >= 85 && st.climate === 'crackdown') {
+    st.greyBan = Math.max(st.greyBan, 1);
+    const fine = Math.round(st.cash * (st.origin === 'rich' ? .18 : .10));
+    st.cash = Math.max(0, st.cash - fine);
+    st.yearNotes.push(`风声到顶，今年不能碰公司和其他交易，罚 ${fmt(fine)}。`);
+  }
+
+  // 病：健康已经归零就不再抢救，直接让死亡判定生效
+  if (st.health > 0 && st.health < 50 && rnd() < (50-st.health)/90) {
+    let c = 20000 + (50-st.health)*800;
+    c = Math.min(c, Math.max(2000, Math.round(st.cash * 0.30)));
+    if (st.partner === 'nurse') c = Math.round(c*.5);
+    st.cash = Math.max(0, st.cash-c);
+    st.health = clamp(st.health+10, 0, 100);
+    st.yearNotes.push(`住院一趟，${fmt(c)}。`);
+  }
+
+  debtTick(st);
+  if (st.ended) { finishYear(st, before); return st; }
+
+  partnerTick(st);
+  companyTick(st);
+  accountTick(st);
+  washTick(st);
+  orderTick(st);
+  if (!st.denUsed && st.inventory.water === 0 && !st.wash) st.heat = clamp(st.heat-6, 0, 100);
+
+  // 传闻落地（上年听到的，真假在此刻见分晓）
+  const heating = {};
+  (st.rumors || []).forEach(r => {
+    heating[r.good] = r.truth ? r.dir : (r.dir === 'up' ? 'down' : 'up');
+  });
+
+  // 价格转动
+  const prevPrices = Object.assign({}, st.prices);
+  const forcing = heating;
+  ALL_GOODS.forEach(k => {
+    const force = forcing[k];
+    const mood = rollMood(k, GOODS[k].volatility, st.moods[k], st.climate, st.heat, force);
+    st.moods[k] = mood;
+    if (mood !== 'frozen') st.prices[k] = rollPrice(k, mood);
+    st.history[k] = (st.history[k] || []).concat([priceOf(st,k)]).slice(-10);
+  });
+  st._forcing = {};
+
+  // 账面变化提示
+  let best = { d: 0, g: '' }, worst = { d: 0, g: '' };
+  ALL_GOODS.forEach(k => {
+    if (st.inventory[k] <= 0) return;
+    const d = (st.moods[k]==='frozen' ? 0 : st.prices[k]-prevPrices[k]) * st.inventory[k];
+    if (d > best.d) best = { d, g: GOODS[k].name };
+    if (d < worst.d) worst = { d, g: GOODS[k].name };
+  });
+  if (best.d > 1000) st.yearNotes.push(`${best.g} 账面 +${fmt(best.d)}。`);
+  if (worst.d < -1000) st.yearNotes.push(`${worst.g} 账面 ${fmt(worst.d)}。`);
+  if (best.d >= 200000 && !st.boomLine) st.boomLine = `${st.age} 岁，${best.g} 把你抬了一截。`;
+  if (worst.d <= -200000 && !st.boomLine) st.boomLine = `${st.age} 岁，栽在 ${worst.g} 上。`;
+
+  genRumors(st);
+  // 黑天鹅：小概率改写这一年
+  const swan = rollBlackSwan(st);
+  if (swan) {
+    const notes = applyBlackSwan(st, swan);
+    queueEvent(st, {
+      id: '__swan', title: '黑天鹅 · ' + swan.name,
+      body: swan.text + ' ' + notes.join(' '),
+      choices: [{ id: 'ok', label: '认了' }]
+    });
+  }
+  tickChains(st);
+  queueEvent(st, maybeCompanyCrisis(st));
+  drainDeferred(st);
+  checkMilestones(st);
+  finishYear(st, before);
+  return st;
+}
+
+function finishYear(st, before){
+  const now = netWorth(st);
+  st.peak = Math.max(st.peak, now);
+  st.pendingReport = {
+    age: st.age,
+    climate: st.climate,
+    delta: now - before,
+    net: now,
+    notes: st.yearNotes.slice(),
+    headline: `${st.age} 岁 · ${CLIMATES[st.climate].name} · 净值 ${now-before>=0?'+':''}${fmt(now-before)}`
+  };
+  st.yearNotes.forEach(n => {
+    const tone = /分红|进账|收租|\+\d|涨/.test(n) ? 'good'
+               : /罚|缩水|住院|黄了|走了|卡住/.test(n) ? 'bad' : 'neutral';
+    log(st, n, tone);
+  });
+  const ev = maybeEvent(st);
+  if (ev) { st.pendingEvent = ev; st.everEvent = true; }
+  checkEnd(st);
+}
+
+function ackReport(st){
+  if (!st.pendingReport) return st;
+  st.pendingReport = null;
+  return st;
+}
+
+function retireNow(st){
+  if (st.ended) return st;
+  st.ended = true; st.endReason = 'retire';
+  st.pendingEvent = null;
+  const finalNw = netWorth(st);
+  if (finalNw >= GOAL) { st.reachedGoal = true; st.goalAge = (st.goalAge === null || st.goalAge === undefined) ? st.age : st.goalAge; }
+  log(st, '你选择提前收山。', st.reachedGoal ? 'good' : 'neutral');
+  unlock('retire');
+  if (st.reachedGoal) {
+    unlock('retireYi');
+    if (st.debt <= 0) unlock('noDebtYi');
+    if (st.heat <= 20) unlock('cleanYi');
+    if (st.dirtyCash > 0 || st.wash) unlock('greyYi');
+  }
+  return st;
+}
+
+/* ---------------- 结局 ---------------- */
+function moneySource(st){
+  const g = goodsValue(st), a = accountValue(st), c = companyValue(st);
+  const i = st.dirtyCash + (st.wash ? st.wash.net : 0);
+  const max = Math.max(g, a, c, st.cash, i);
+  if (max === c && c > 0) return '公司';
+  if (max === a && a > 0) return '账户';
+  if (max === i && i > 0) return '其他交易';
+  if (max === g && g > 0) return '倒货';
+  return '现金';
+}
+
+function rankOf(st){
+  const nw = netWorth(st);
+  if (st.endReason === 'bankrupt') return 'F';
+  const survived = st.endReason === 'retire';
+  const madeIt = survived && (st.reachedGoal || nw >= GOAL);
+  if (madeIt) return 'S';
+  if (nw >= GOAL) return 'A';          // 钱够但没熬到退休
+  if (nw >= 1e7) return 'A';
+  if (nw >= 1e6) return 'B';
+  if (nw >= 1e5) return 'C';
+  return 'D';
+}
+
+/* 胜利条件：在"退休前"挣到过一个亿。
+   中途猝死/破产不算（没熬到退休）；退休时回落到线以下仍然算，因为确实挣到过。 */
+function hasWon(st){
+  if (st.endReason !== 'retire') return false;
+  return !!st.reachedGoal || netWorth(st) >= GOAL;
+}
+
+function evaluate(st){
+  const nw = netWorth(st);
+  const won = hasWon(st);
+  const dirty = st.dirtyCash + (st.wash ? st.wash.net : 0);
+  const clean = st.heat <= 20 && dirty < 10000;
+  const empire = companyValue(st);
+  const acc = accountValue(st);
+  const goods = goodsValue(st);
+  const family = !!st.partner;
+
+  const dims = [
+    { name:'财富', text: fmt(nw), pct: Math.min(1, nw / GOAL) },
+    { name:'名声', text: Math.round(st.fame) + '/100', pct: st.fame / 100 },
+    { name:'清白', text: clean ? '干净' : (st.heat > 60 ? '风声很紧' : '有点灰'), pct: Math.max(0, (100 - st.heat) / 100) },
+    { name:'家庭', text: family ? PARTNERS[st.partner].name : '独身', pct: family ? 1 : Math.min(0.85, (st.partnersMet || 0) * 0.3) },
+    { name:'事业', text: empire > 0 ? fmt(empire) : '没做起来', pct: Math.min(1, empire / Math.max(1, nw * 0.6)) }
+  ];
+
+  let key, title, desc;
+  if (st.endReason === 'bankrupt') {
+    key = 'bankrupt'; title = '资不抵债，清算离场。'; desc = '杠杆把这一局提前结束了。';
+  } else if (st.endReason === 'death') {
+    key = 'burnout';
+    title = nw >= GOAL ? '钱是够了，人没熬到退休。' : '身体先垮了。';
+    desc = nw >= GOAL ? '小目标达成了，但没有"退休"这回事。' : '健康归零，一切归零。';
+  } else if (st.endReason === 'retire' && nw < 0) {
+    key = 'in_debt'; title = '退休了，债还没还完。';
+    desc = '账面上是负的，日子还得过。';
+  } else if (won && clean && family) {
+    key = 'perfect'; title = '钱、名声、日子，你都守住了。'; desc = '干净地挣到一个亿，家里还有人等你。';
+  } else if (won && clean) {
+    key = 'clean_tycoon'; title = '干干净净地挣到了一个亿。'; desc = '名声和清白都没丢。';
+  } else if (won && family) {
+    key = 'family_tycoon'; title = '带着一家人跨过了那条线。'; desc = '钱和日子都没落下。';
+  } else if (won && empire > nw * 0.5) {
+    key = 'empire'; title = '把一家公司做成了帝国。'; desc = '你的钱不在账上，在生意里。';
+  } else if (won && !clean) {
+    key = 'grey_tycoon'; title = '走偏门也走到了一个亿。'; desc = '钱是热的，名声是凉的。';
+  } else if (won) {
+    key = 'tycoon'; title = '慢慢把小目标做成了。'; desc = '不多不少，刚好一个亿。';
+  } else if (clean && nw >= 1e7) {
+    key = 'moral'; title = '没到一亿，但一路干净。'; desc = '有人记得你怎么挣的钱。';
+  } else if (family) {
+    key = 'family'; title = '钱没挣够，日子过明白了。'; desc = '退休那天家里有人等你。';
+  } else if (nw >= 1e7) {
+    key = 'rich_but'; title = '千万身家，还是差一口气。'; desc = '离小目标只差一个数量级。';
+  } else {
+    key = 'ordinary'; title = '这一生没翻过那一页。'; desc = st.boomLine || '平平淡淡一场。';
+  }
+
+  let tag = '过路人';
+  if (st.heat >= 50 && dirty > 0) tag = '走偏门的人';
+  else if (empire > nw * 0.4) tag = '老板';
+  else if (acc > nw * 0.4) tag = '账户上的人';
+  else if (goods > 0 || st.peak > ORIGINS[st.origin].cash * 20) tag = '倒爷';
+
+  return { key, title, desc, nw, won, dirty, clean, empire, acc, goods, family, tag, dims, rank: rankOf(st) };
+}
+
+function ending(st){
+  const e = evaluate(st);
+  const line = `钱主要来自${moneySource(st)}，终局 ${fmt(e.nw)}。`;
+  const parent = st.endReason === 'death' ? '被写成一个没熬到退休的人。' : `被写成一个${e.tag}。`;
+  return { title: e.title, line, parent, tag: e.tag, rank: e.rank, nw: e.nw,
+           won: e.won, key: e.key, desc: e.desc, dims: e.dims };
+}
+
+/* ---------------- 渲染：入口 ---------------- */
+const root = document.getElementById('app');
+
+/* toast 用独立容器，不参与主 render —— 否则重建 innerHTML 会清掉
+   弹层里正在输入的金额（buyGood 等失败提示是常见触发点）。 */
+let toastRoot = null;
+function getToastRoot(){
+  if (!toastRoot) {
+    toastRoot = document.createElement('div');
+    toastRoot.id = 'toast-root';
+    document.body.appendChild(toastRoot);
+  }
+  return toastRoot;
+}
+function toast(msg){
+  const tr = getToastRoot();
+  tr.innerHTML = '<div class="toast">' + esc(msg) + '</div>';
+  clearTimeout(toast._t);
+  toast._t = setTimeout(function(){ tr.innerHTML = ''; }, 1600);
+}
+
+function save(){
+  try {
+    if (S) Storage.set(SAVE_KEY, JSON.stringify(S));
+    else Storage.del(SAVE_KEY);
+  } catch (e) {}
+}
+const SAVE_VERSION = 4;
+const MIGRATIONS = {
+  // 旧版本 -> 新版本的结构补丁。加字段时在这里登记，别让老档静默消失。
+  3: function (st) { st.v = 4;
+  },
+  2: function (st) { st.v = 3; st.peakHeat = st.peakHeat || 0; st.ordersDone = st.ordersDone || 0; return st; }
+};
+
+function load(){
+  try {
+    const raw = Storage.get(SAVE_KEY);
+    if (!raw) return null;
+    let st = JSON.parse(raw);
+    if (!st || typeof st.v !== 'number') return null;
+    let guard = 0;
+    while (st.v < SAVE_VERSION && MIGRATIONS[st.v] && guard++ < 10) {
+      st = MIGRATIONS[st.v](st);
+    }
+    if (st.v !== SAVE_VERSION) return null;
+    // 补齐后加字段，避免老档读到 undefined
+    if (st.peakHeat === undefined) st.peakHeat = 0;
+    if (st.ordersDone === undefined) st.ordersDone = 0;
+    // 补全货物相关字段：新版本加货品后，老存档缺 key 会算出 NaN
+    if (!st.inventory) st.inventory = {};
+    if (!st.costBasis) st.costBasis = {};
+    if (!st.moods) st.moods = {};
+    if (!st.prices) st.prices = {};
+    if (!st.history) st.history = {};
+    ALL_GOODS.forEach(k => {
+      if (typeof st.inventory[k] !== 'number' || !isFinite(st.inventory[k])) st.inventory[k] = 0;
+      if (typeof st.costBasis[k] !== 'number' || !isFinite(st.costBasis[k])) st.costBasis[k] = 0;
+      if (!st.moods[k]) st.moods[k] = 'normal';
+      if (typeof st.prices[k] !== 'number' || !isFinite(st.prices[k]) || st.prices[k] <= 0) {
+        st.prices[k] = Math.round(GOODS[k].base);
+      }
+      if (!Array.isArray(st.history[k]) || !st.history[k].length) st.history[k] = [st.prices[k]];
+    });
+    if (!Array.isArray(st.rumors)) st.rumors = [];
+    if (!Array.isArray(st.orders)) st.orders = [];
+    if (!Array.isArray(st.milestones)) st.milestones = [];
+    return st;
+  } catch (e) { return null; }
+}
+
+function start(origin, mode, talent){
+  S = newGame(origin, mode, talent);
+  UI.tab = 'market';
+  UI.pick = null;
+  INTRO_STEP = introSeen() ? -1 : 0;
+  HISTORY_RECORDED = false;
+  S._endSfx = false;
+  save(); render();
+}
+
+/* 每局随机抽 3 个天赋供玩家选 1 个 */
+function pickTalents(){
+  const pool = TALENT_KEYS.slice();
+  const out = [];
+  while (out.length < 3 && pool.length) {
+    out.push(pool.splice(Math.floor(rnd() * pool.length), 1)[0]);
+  }
+  return out;
+}
+
+function viewPickTalent(){
+  const { origin, mode, opts } = UI.pick;
+  const o = ORIGINS[origin];
+  return `<div style="padding-top:40px">
+    <p class="kicker" style="font-size:11px;letter-spacing:.26em;color:var(--subtle)">${o.name} · ${MODES[mode].name}</p>
+    <h2 style="margin-top:8px">挑一样吃饭的本事</h2>
+    <p class="hint" style="margin-top:6px">每局随机三个，只能选一个。选定后这一局都改不了。</p>
+    <div style="margin-top:16px" class="stack">
+      ${opts.map(k => {
+        const t = TALENTS[k];
+        return `<button class="option" data-act="chooseTalent" data-k="${k}">
+          <div class="t">${t.name}</div>
+          <div class="d">${t.desc}</div>
+        </button>`;
+      }).join('')}
+    </div>
+    <button class="btn ghost block" style="margin-top:14px" data-act="back">返回</button>
+  </div>`;
+}
+
+function render(){
+  if (!S) {
+    root.innerHTML = UI.pick ? viewPickTalent() : viewTitle();
+    return;
+  }
+  if (S.ended) { root.innerHTML = viewEnd(); return; }
+  const prevNetSnapshot = lastNet;
+  root.innerHTML = viewHud() + viewBody() + viewNav()
+    + (S.pendingReport ? viewReport() : '')
+    + ((S.pendingEvent && !S.pendingReport) ? viewEvent() : '')
+    + (UI.modal ? viewModal() : '')
+    + (INTRO_STEP >= 0 ? viewIntro() : '');
+  flashNet(prevNetSnapshot);
+}
+
+let lastNet = null;
+function flashNet(prev){
+  try {
+    const nw = S ? netWorth(S) : null;
+    if (nw !== null && prev !== null && prev !== undefined && nw !== prev) {
+      const el = root.querySelector('.hud-net');
+      if (el) {
+        el.classList.add(nw > prev ? 'flash-up' : 'flash-down');
+        el.addEventListener('animationend', () => {
+          el.classList.remove('flash-up', 'flash-down');
+        }, { once: true });
+      }
+    }
+    lastNet = nw;
+  } catch (e) {}
+}
+
+/* ---------------- 视图：标题页 ---------------- */
+function viewTitle(){
+  const origins = Object.keys(ORIGINS).map(k => {
+    const o = ORIGINS[k];
+    return `<button class="origin" data-act="pick" data-k="${k}">
+      <div class="top"><span class="nm">${o.name}</span><span class="cash num">${fmt(o.cash)}</span></div>
+      <p class="bl">${o.blurb}</p>
+    </button>`;
+  }).join('');
+  const achv = Object.keys(ACHV);
+  const got = achv.filter(k => ACHV_OWNED[k]).length;
+  return `<div class="hero">
+    <p class="kicker">人生模拟 · 一局到退休</p>
+    <h1 style="margin-top:8px">先挣一个亿</h1>
+    <p class="muted" style="margin-top:12px;font-size:13.5px;line-height:1.7">
+      倒货、贷款、放闲钱、办公司。每年 4 点行动力，钻空子和经营都要花时间。<br>
+      20 岁出发，60 岁退休。小目标放在那儿，看不看得见另说。
+    </p>
+    <p class="subtle" style="margin-top:10px;font-size:12px">先到 10 万，再到 100 万，再办第一家公司。</p>
+    <p class="section-title" style="margin-top:26px">选择出身</p>
+    <div>${origins}</div>
+    <p class="section-title" style="margin-top:20px">难度</p>
+    <div class="grid2">
+      <button class="origin" style="margin:0;padding:11px 13px" data-act="pick" data-k="poor" data-mode="normal">
+        <div class="top"><span class="nm" style="font-size:15px">普通</span></div>
+        <p class="bl" style="margin-top:2px">年息 9%，事件偏温和。</p>
+      </button>
+      <button class="origin" style="margin:0;padding:11px 13px" data-act="pick" data-k="poor" data-mode="hard">
+        <div class="top"><span class="nm" style="font-size:15px">硬核</span></div>
+        <p class="bl" style="margin-top:2px">年息 14%，严打更凶。</p>
+      </button>
+    </div>
+    <p class="hint" style="margin-top:22px">
+      成就 ${got}/${achv.length}${got ? '：' + achv.filter(k=>ACHV_OWNED[k]).join('、') : ''}
+    </p>
+    <p class="hint" style="margin-top:14px;opacity:.75">${Storage.ok
+      ? '进度自动存在本机。清浏览器数据会丢档。'
+      : '<span class="bad">当前打开方式无法保存进度</span>（浏览器对本地文件的安全限制）。<br>'
+        + '想留住存档：用 Chrome / Edge 打开，或把文件放到能通过 http 访问的位置。'}</p>
+  </div>`;
+}
+
+/* ---------------- 新手引导 ---------------- */
+const INTRO_KEY = 'billion-intro-v1';
+let INTRO_STEP = -1;
+
+function introSeen(){
+  try { return !!Storage.get(INTRO_KEY); } catch (e) { return true; }
+}
+function markIntroSeen(){
+  try { Storage.set(INTRO_KEY, '1'); } catch (e) {}
+}
+
+const INTRO_PAGES = [
+  {
+    title: '你的目标：一个亿',
+    body: '顶上是你的净值，左边是年龄。60 岁退休，退休前把净值做到 1 亿就算赢。<br><br>下面三条是健康、名声、热度——健康归零这局就结束了。'
+  },
+  {
+    title: '先倒货，再谈别的',
+    body: '市场里看行情：<b>暴跌/低迷</b>买入，<b>偏高/暴涨</b>卖出。<br><br>买卖不花行动力。真正稀缺的是每年 4 点行动力——学技能、社交、体检、打听情报都要花。'
+  },
+  {
+    title: '小心三件事',
+    body: '① 大单会砸价，别一次买光<br>② 滞销年卖不掉货，别把现金全压上<br>③ 热度太高会招来严打<br><br>看完就能开始了。'
+  }
+];
+
+function viewIntro(){
+  const p = INTRO_PAGES[INTRO_STEP] || INTRO_PAGES[0];
+  const last = INTRO_STEP >= INTRO_PAGES.length - 1;
+  return `<div class="sheet-wrap"><div class="sheet" data-stop="1">
+    <div class="row">
+      <span class="kicker" style="font-size:11px;letter-spacing:.24em;color:var(--subtle)">新手指引 ${INTRO_STEP + 1}/${INTRO_PAGES.length}</span>
+      <button class="btn sm ghost" data-act="introSkip">跳过</button>
+    </div>
+    <h2 style="margin-top:10px">${p.title}</h2>
+    <p class="muted" style="margin-top:10px;font-size:14px;line-height:1.85">${p.body}</p>
+    <button class="btn primary block" style="margin-top:20px" data-act="introNext">${last ? '开始这一局' : '下一步'}</button>
+  </div></div>`;
+}
+
+/* ---------------- 视图：HUD ---------------- */
+function barHtml(label, val, max, color){
+  const p = clamp(val/max*100, 0, 100);
+  return `<div class="bar">
+    <div class="lbl"><span>${label}</span><span class="num">${Math.round(val)}</span></div>
+    <div class="track"><div class="fill" style="width:${p}%;background:${color}"></div></div>
+  </div>`;
+}
+
+function viewHud(){
+  const nw = netWorth(S);
+  const climate = CLIMATES[S.climate];
+  const apDots = Array.from({length: S.maxAp}, (_,i) =>
+    `<span class="act-dot${i < S.ap ? '' : ' off'}"></span>`).join('');
+  return `<div class="hud">
+    ${!Storage.ok ? `<div class="hint" style="color:var(--bad);margin-bottom:6px;font-size:11px;padding-left:2px">
+      存档不可用（本地文件限制），关闭页面进度会丢。设置里可以导出存档。</div>` : ''}
+    <div class="hud-row">
+      <div>
+        <div class="hud-meta">净值</div>
+        <div class="hud-net">${fmt(nw)}</div>
+      </div>
+      <div style="text-align:right">
+        <div class="pill">${S.age} 岁</div>
+        <div class="pill" style="margin-top:4px">${climate.name}</div>
+        ${S.talent ? `<div class="pill" style="margin-top:4px;color:var(--accent)">${TALENTS[S.talent].name}</div>` : ''}
+        <button class="nav-settings" data-act="settings" aria-label="设置">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+            stroke-linecap="round" stroke-linejoin="round" width="15" height="15">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg></button>
+      </div>
+    </div>
+    <div class="bars">
+      ${barHtml('健康', S.health, 100, S.health<35?'#e0705f':S.health<60?'#e5b567':'#7fd08a')}
+      ${barHtml('名声', S.fame, 100, '#c9a55c')}
+      ${barHtml('热度', S.heat, 100, S.heat>70?'#e0705f':S.heat>45?'#e5b567':'#7a7064')}
+    </div>
+    <div class="row" style="margin-top:8px;font-size:12px">
+      <span class="muted">行动力 <span style="margin-left:2px">${apDots}</span> <span class="subtle">${S.ap}/${S.maxAp}</span></span>
+      <span class="muted">现金 <b class="num" style="color:var(--fg)">${fmt(S.cash)}</b></span>
+    </div>
+    ${S.debt > 0 ? `<div class="row" style="margin-top:4px;font-size:12px">
+      <span class="bad">负债 ${fmt(S.debt)}</span>
+      <span class="subtle">年息 ${fmt(interestDue(S))}</span></div>` : ''}
+  </div>`;
+}
+
+/* ---------------- 视图：主体 ---------------- */
+/* 线性图标：24×24 视图，stroke 由 CSS 控制，跟着主题色走 */
+const ICONS = {
+  market: '<path d="M3 6h18M6 6l1.5 12h9L18 6M9 6V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V6"/>',
+  account:'<path d="M3 20h18M6 20V10m4 10V6m4 14v-8m4 8V8"/>',
+  venture:'<path d="M4 20V9l8-5 8 5v11M4 20h16M9 20v-5h6v5"/>',
+  life:   '<path d="M12 20s-7-4.5-7-9.5A4 4 0 0 1 12 7a4 4 0 0 1 7 3.5C19 15.5 12 20 12 20Z"/>',
+  log:    '<path d="M6 3h9l4 4v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1ZM14 3v5h5M8 13h8M8 17h5"/>'
+};
+
+function icon(name, cls){
+  const d = ICONS[name] || '';
+  return `<svg class="ico ${cls || ''}" viewBox="0 0 24 24" fill="none"
+    stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"
+    aria-hidden="true">${d}</svg>`;
+}
+
+const TABS = [
+  { id:'market',  label:'市场', icon:'market' },
+  { id:'account', label:'账户', icon:'account' },
+  { id:'venture', label:'创业', icon:'venture' },
+  { id:'life',    label:'生活', icon:'life' },
+  { id:'log',     label:'流水', icon:'log' }
+];
+
+function viewBody(){
+  let body = '';
+  switch (UI.tab) {
+    case 'market':  body = viewMarket(); break;
+    case 'account': body = viewAccount(); break;
+    case 'venture': body = viewVenture(); break;
+    case 'life':    body = viewLife(); break;
+    case 'log':     body = viewLog(); break;
+  }
+  return `<div style="padding-top:14px">${body}${viewActions()}</div>`;
+}
+
+function viewNav(){
+  return `<nav class="nav"><div class="inner">${
+    TABS.map(t => `<button data-act="tab" data-k="${t.id}" class="${UI.tab===t.id?'on':''}"
+      aria-label="${t.label}" aria-current="${UI.tab===t.id?'page':'false'}">
+      ${icon(t.icon)}
+      <span class="nav-label">${t.label}</span>
+      <i class="nav-dot"></i>
+    </button>`).join('')
+  }</div></nav>`;
+}
+
+function sparkline(hist){
+  const vals = hist.slice(-8);
+  if (vals.length < 2) return '';
+  const w = 100, h = 22;
+  const min = Math.min(...vals), max = Math.max(...vals);
+  const span = Math.max(1, max-min);
+  const pts = vals.map((v,i) => {
+    const x = (i/(vals.length-1))*w;
+    const y = h - ((v-min)/span)*h;
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(' ');
+  const up = vals[vals.length-1] >= vals[0];
+  const color = up ? '#7fd08a' : '#e0705f';
+  return `<svg class="spark" width="100%" height="${h}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+    <polyline points="${pts}" fill="none" stroke="${color}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" opacity=".85"/>
+  </svg>`;
+}
+
+function viewMarket(){
+  const cap = capacity(S), used = usedSlots(S);
+  const rumors = S.rumors.length ? `<div class="card">
+    <h3>听来的门路</h3>
+    <p class="hint" style="margin-top:2px">眼力 ${S.skills.eye} 级，命中率约 ${Math.round(rumorAccuracy(S)*100)}%。下一年结算，假的会反向走。</p>
+    <div class="stack" style="margin-top:8px">
+      ${S.rumors.map(r => `<div class="row" style="font-size:13px">
+        <span>${GOODS[r.good].name}</span>
+        <span class="${r.dir==='up'?'good':'bad'}">听说要${r.dir==='up'?'涨':'跌'}</span>
+      </div>`).join('')}
+    </div>
+  </div>` : '';
+
+  const orders = S.orders.length ? `<div class="card">
+    <h3>现成的单子</h3>
+    <p class="hint" style="margin-top:2px">按客户价成交，比市价高。货备齐就能交。</p>
+    <div class="stack" style="margin-top:10px">
+      ${S.orders.map(o => {
+        const have = S.inventory[o.good];
+        const ok = have >= o.qty;
+        return `<div class="row" style="gap:8px;align-items:flex-start">
+          <div style="flex:1">
+            <div style="font-size:13.5px;font-weight:600">${GOODS[o.good].name} ×${o.qty}</div>
+            <div class="hint">单价 ${fmt(o.price)} · 合计 <b class="good">${fmt(o.price*o.qty)}</b></div>
+            <div class="hint">持仓 ${have} · ${o.deadline - S.age} 年内有效</div>
+          </div>
+          <button class="btn sm ${ok?'primary':''}" data-act="fulfill" data-k="${o.id}" ${ok?'':'disabled'}>交付</button>
+        </div>`;
+      }).join('')}
+    </div>
+  </div>` : '';
+
+  const goods = ALL_GOODS.map(k => {
+    const g = GOODS[k];
+    const locked = !isUnlocked(S, k);
+    if (locked && k !== 'water') {
+      return `<div class="good" style="opacity:.42">
+        <div class="good-head"><span class="good-name">？？？</span>
+        <span class="tag">${unlockHint(S, k)} 解锁</span></div>
+      </div>`;
+    }
+    const mood = S.moods[k];
+    const priceNow = S.prices[k];
+    const hist = S.history[k] || [];
+    const prev = hist.length > 1 ? hist[hist.length-2] : priceNow;
+    const chg = priceNow - prev;
+    const pct = prev > 0 ? (chg/prev*100) : 0;
+    const inv = S.inventory[k];
+    const basis = avgCost(S,k);
+    const mult = basis > 0 ? ((priceNow/basis-1)*100) : 0;
+    const buyUnit = Math.round(priceNow * (1 - S.skills.eye*.015));
+    const sellUnit = sellQuote(S,k,1).unit;
+    return `<div class="good">
+      <div class="good-head">
+        <span class="good-name">${g.name}${g.grey?'<span class="tag" style="color:#e0705f;border-color:#5a2e28">灰</span>':''}</span>
+        <span class="price num">${fmt(priceNow)}</span>
+      </div>
+      <div class="good-head" style="margin-top:1px">
+        <span class="chg mood-${mood}">${MOODS[mood]}</span>
+        <span class="chg ${chg>=0?'good':'bad'}">${chg>=0?'+':''}${pct.toFixed(1)}%</span>
+      </div>
+      ${sparkline(hist)}
+      ${inv > 0 ? `<div class="hint" style="margin-bottom:5px">持仓 ${inv} · 成本 ${fmt(basis)} · <span class="${mult>=0?'good':'bad'}">${mult>=0?'+':''}${mult.toFixed(0)}%</span></div>` : ''}
+      <div class="buys">
+        <button class="btn sm" data-act="buy" data-k="${k}" data-n="1" ${busy(S)||S.cash<buyUnit?'disabled':''}>买 1</button>
+        <button class="btn sm" data-act="buymax" data-k="${k}" ${busy(S)||buyMax(S,k,5000)<=0?'disabled':''}>满仓</button>
+        <button class="btn sm" data-act="sell" data-k="${k}" data-n="1" ${busy(S)||inv<1||mood==='frozen'?'disabled':''}>卖 1</button>
+        <button class="btn sm" data-act="sellall" data-k="${k}" ${busy(S)||inv<1||mood==='frozen'?'disabled':''}>全卖</button>
+        <button class="btn sm ghost" data-act="modal" data-k="trade:${k}" ${busy(S)||!inv&&S.cash<buyUnit?'disabled':''}>…</button>
+      </div>
+      <div class="hint" style="margin-top:3px">
+        买10件均价 ${fmt(buyQuote(S,k,10).unit)}
+        ${inv>0?` · 卖${inv}件均价 ${fmt(sellQuote(S,k,inv).unit)}`:''}
+        ${bargainOf(S,k,'buy')>0?` · <span class="good">已议价 ${(bargainOf(S,k,'buy')*100).toFixed(1)}%</span>`:''}
+      </div>
+    </div>`;
+  }).join('');
+
+  return `${rumors}
+  ${orders}
+  <div class="card" style="margin-top:10px">
+    <div class="row"><h3>仓库 ${Math.round(used)}/${cap}</h3>
+      <button class="btn sm" data-act="expand" ${busy(S)||S.cash<expandCost(S)?'disabled':''}>扩容 ${fmt(expandCost(S))}</button>
+    </div>
+    <p class="hint" style="margin-top:4px">滞销货今年卖不掉。满仓前留一点生活费。</p>
+    <div style="margin-top:6px">${goods}</div>
+  </div>`;
+}
+
+function viewAccount(){
+  const line = S.creditLine, room = Math.max(0, line - S.debt);
+  const acc = ACCOUNT_KEYS.map(k => {
+    const cfg = ACCOUNTS[k];
+    const v = S.account[k];
+    const cost = S.accountCost[k];
+    const pnl = v - cost;
+    return `<div class="good">
+      <div class="good-head"><span class="good-name">${cfg.name}</span><span class="price num">${fmt(v)}</span></div>
+      <div class="hint">${cfg.blurb}</div>
+      ${v>0?`<div class="hint" style="margin-top:2px">成本 ${fmt(cost)} · <span class="${pnl>=0?'good':'bad'}">${delta(pnl)}</span></div>`:''}
+      <div class="buys" style="margin-top:6px">
+        <button class="btn sm" data-act="modal" data-k="in:${k}" ${busy(S)||S.cash<1000?'disabled':''}>转入</button>
+        <button class="btn sm" data-act="modal" data-k="out:${k}" ${busy(S)||v<=0?'disabled':''}>转出</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  return `<div class="card">
+    <h3>银行</h3>
+    <p class="hint" style="margin-top:3px">授信看净值与名声。年息 ${(MODES[S.mode].interest*100).toFixed(0)}%，还不上会滚进本金、拉高热度。</p>
+    <div class="stat" style="margin-top:8px"><span>可借额度</span><b class="num">${fmt(room)}</b></div>
+    <div class="stat"><span>当前负债</span><b class="num ${S.debt>0?'bad':''}">${fmt(S.debt)}</b></div>
+    <div class="stat"><span>本年利息</span><b class="num">${fmt(interestDue(S))}</b></div>
+    <div class="buys" style="margin-top:8px">
+      <button class="btn sm" data-act="modal" data-k="borrow" ${busy(S)||room<=0?'disabled':''}>借钱</button>
+      <button class="btn sm" data-act="modal" data-k="repay" ${busy(S)||S.debt<=0?'disabled':''}>还款</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="row"><h3>账户</h3><span class="hint">合计 ${fmt(accountValue(S))}</span></div>
+    <p class="hint" style="margin-top:3px">一年结一次。稳健账户本来就会晃，跌了不一定要卖。</p>
+    <div style="margin-top:4px">${acc}</div>
+  </div>
+  <div class="card">
+    <h3>技能</h3>
+    <p class="hint" style="margin-top:3px">每级耗 1 点行动力，学费随等级上涨。</p>
+    <div style="margin-top:6px">
+      ${SKILL_KEYS.map(k => {
+        const s = SKILLS[k], lv = S.skills[k], cost = skillCost(S,k)*1000;
+        const dots = Array.from({length:SKILL_CAP},(_,i)=>`<span class="act-dot${i<lv?'':' off'}"></span>`).join('');
+        return `<div class="good" style="padding:9px 0">
+          <div class="good-head">
+            <span class="good-name">${s.name}</span>
+            <button class="btn sm" data-act="learn" data-k="${k}" ${busy(S)||lv>=SKILL_CAP||S.ap<1||S.cash<cost?'disabled':''}>
+              ${lv>=SKILL_CAP?'已满':`${fmt(cost)}`}</button>
+          </div>
+          <div class="hint" style="margin-top:3px">${dots} <span style="margin-left:4px">${s.desc}</span></div>
+        </div>`;
+      }).join('')}
+    </div>
+  </div>`;
+}
+
+function viewVenture(){
+  const list = Object.keys(COMPANIES).map(k => {
+    const cfg = COMPANIES[k];
+    const v = S.companies[k] || 0;
+    const stance = S.stances[k] || 'hold';
+    if (v <= 0) {
+      const afford = S.cash >= cfg.minInvest;
+      return `<div class="good">
+        <div class="good-head"><span class="good-name">${cfg.name}</span>
+          <span class="hint">起步 ${fmt(cfg.minInvest)}</span></div>
+        <div class="hint">年化约 ${(cfg.yieldMin*100).toFixed(0)}%–${(cfg.yieldMax*100).toFixed(0)}%，遇冷概率 ${(cfg.risk*100).toFixed(0)}%${cfg.climate?`，跟${CLIMATES[cfg.climate].name}`:''}</div>
+        <div class="buys" style="margin-top:6px">
+          <button class="btn sm ${afford?'primary':''}" data-act="invest" data-k="${k}" ${busy(S)||!afford||S.greyBan>0?'disabled':''}>创办</button>
+        </div>
+      </div>`;
+    }
+    return `<div class="good">
+      <div class="good-head"><span class="good-name">${cfg.name}</span><span class="price num">${fmt(v)}</span></div>
+      <div class="buys" style="margin-top:6px">
+        <button class="btn sm ${stance==='hold'?'sel':''}" data-act="stance" data-k="${k}" data-n="hold">持有</button>
+        <button class="btn sm ${stance==='expand'?'sel':''}" data-act="stance" data-k="${k}" data-n="expand">扩张</button>
+        <button class="btn sm ${stance==='draw'?'sel':''}" data-act="stance" data-k="${k}" data-n="draw">抽血</button>
+      </div>
+      <div class="hint" style="margin-top:4px">
+        班子 ${talentOf(S,k)}/3 · 分红 +${talentOf(S,k)*10}% · 风险 -${talentOf(S,k)*12}%
+      </div>
+      <div class="buys" style="margin-top:6px">
+        <button class="btn sm" data-act="modal" data-k="inv:${k}" ${busy(S)||S.greyBan>0?'disabled':''}>追加</button>
+        <button class="btn sm ghost" data-act="modal" data-k="div:${k}" ${busy(S)||S.greyBan>0?'disabled':''}>抽回</button>
+        <button class="btn sm" data-act="hire" data-k="${k}"
+          ${busy(S)||talentOf(S,k)>=3||S.ap<1||S.cash<hireCost(S,k)?'disabled':''}>
+          ${talentOf(S,k)>=3?'班子齐了':`挖人 ${fmt(hireCost(S,k))}`}</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  return `<div class="card">
+    <h3>公司</h3>
+    <p class="hint" style="margin-top:3px">扩张押高收益也押风险；抽血回笼现金但把盘子做小。${S.greyBan>0?'<span class="bad">今年风声紧，公司冻结。</span>':''}</p>
+    <div style="margin-top:4px">${list}</div>
+  </div>
+  <div class="card">
+    <h3>资产</h3>
+    <p class="hint" style="margin-top:3px">房子车子抬名声、稳健康，也能当净值压舱。</p>
+    <div style="margin-top:6px">
+      ${HOUSE_ORDER.slice(1).map(k => {
+        const h = HOUSES[k];
+        const owned = HOUSE_ORDER.indexOf(S.house) >= HOUSE_ORDER.indexOf(k);
+        return `<div class="row" style="padding:7px 0;border-bottom:1px dashed #2c271f">
+          <div><div style="font-size:13.5px">${h.name}</div>
+          <div class="hint">名声 +${h.fame} · 健康 +${h.health}</div></div>
+          <div style="text-align:right">
+            <div class="hint num">${fmt(h.price)}</div>
+            <button class="btn sm" data-act="house" data-k="${k}" ${owned||busy(S)||S.cash<h.price?'disabled':''}>${owned?'已有':'买入'}</button>
+          </div>
+        </div>`;
+      }).join('')}
+      ${CAR_ORDER.slice(1).map(k => {
+        const c = CARS[k];
+        const owned = CAR_ORDER.indexOf(S.car) >= CAR_ORDER.indexOf(k);
+        return `<div class="row" style="padding:7px 0;border-bottom:1px dashed #2c271f">
+          <div><div style="font-size:13.5px">${c.name}</div>
+          <div class="hint">名声 +${c.fame}${c.health?` · 健康 +${c.health}`:''}</div></div>
+          <div style="text-align:right">
+            <div class="hint num">${fmt(c.price)}</div>
+            <button class="btn sm" data-act="car" data-k="${k}" ${owned||busy(S)||S.cash<c.price?'disabled':''}>${owned?'已有':'提车'}</button>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+  </div>`;
+}
+
+function viewLife(){
+  const p = S.partner ? PARTNERS[S.partner] : null;
+  const dates = PARTNER_KEYS.map(k => {
+    const q = PARTNERS[k];
+    const ok = canDate(S,k);
+    const hearts = S.hearts[k] || 0;
+    const owned = S.partner === k;
+    return `<div class="good">
+      <div class="good-head">
+        <span class="good-name">${q.name} ${owned?'<span class="tag" style="color:var(--good);border-color:#2f4a33">在一起</span>':''}</span>
+        <span class="hint">${hearts}/3</span>
+      </div>
+      <div class="hint">${q.blurb} ${q.perk}</div>
+      <div class="hint" style="margin-top:2px">门槛：名声 ${q.needFame}${q.needHouse?` · ${HOUSES[q.needHouse].name}`:''}${q.needCar?` · ${CARS[q.needCar].name}`:''} · 热度≤${q.maxHeat}</div>
+      <div class="buys" style="margin-top:6px">
+        <button class="btn sm" data-act="date" data-k="${k}"
+          ${(!ok||S.partner||S.datedThisYear||S.ap<1||S.cash<q.dateCost) ? 'disabled':''}>
+          约会 ${fmt(q.dateCost)}</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  const acts = Object.keys(ACTS).map(k => {
+    const a = ACTS[k];
+    return `<div class="row" style="padding:8px 0;border-bottom:1px dashed #2c271f">
+      <div><div style="font-size:13.5px">${a.name}</div>
+      <div class="hint">${a.text}</div></div>
+      <button class="btn sm" data-act="act" data-k="${k}" ${busy(S)||S.cash<a.cost||S.ap<a.ap?'disabled':''}>${fmt(a.cost)}</button>
+    </div>`;
+  }).join('');
+
+  return `${p ? `<div class="card">
+    <h3>伴侣 · ${p.name}</h3>
+    <p class="hint" style="margin-top:3px">${p.perk}</p>
+    <button class="btn sm danger" style="margin-top:8px" data-act="leave">分手</button>
+  </div>` : ''}
+  <div class="card">
+    <h3>应酬与身体</h3>
+    <p class="hint" style="margin-top:3px">都花行动力。热度低了，风声没那么紧。</p>
+    <div style="margin-top:4px">${acts}</div>
+  </div>
+  <div class="card">
+    <div class="row"><h3>情报</h3>
+      ${S.talent==='sharp' && !S.intelFreeUsed ? '<span class="chip">天赋免费 1 次</span>' : '<span class="hint">各 1 行动力</span>'}
+    </div>
+    <p class="hint" style="margin-top:3px">花钱打听，把不确定变成确定。</p>
+    <div class="buys" style="margin-top:8px">
+      ${Object.keys(INTEL).map(k => `<button class="btn sm" data-act="intel" data-k="${k}"
+        ${busy(S)||(S.ap<1&&!(S.talent==='sharp'&&!S.intelFreeUsed))?'disabled':''}>${INTEL[k].name}</button>`).join('')}
+    </div>
+    ${S.intelLog && S.intelLog.length ? `<div class="hint" style="margin-top:8px">
+      ${S.intelLog.slice(-3).map(x => '· ' + (x.kind==='forecast'
+        ? x.picks.map(p=>GOODS[p.good].name+(p.dir==='up'?'涨':'跌')).join('、')
+        : x.kind==='verify' ? `核实 ${x.verified} 条传闻` : '摸了对手底细')).join('<br>')}
+    </div>` : ''}
+  </div>
+  <div class="card">
+    <h3>其他交易</h3>
+    <p class="hint" style="margin-top:3px">来钱快，也加热度。热度高了，合法生意变差，过账也更亏。</p>
+    <div class="buys" style="margin-top:8px">
+      <button class="btn sm ${S.denUsed?'danger':''}" data-act="modal" data-k="den" ${busy(S)||S.denUsed||S.greyBan>0?'disabled':''}>地下局</button>
+      <button class="btn sm" data-act="modal" data-k="wash" ${busy(S)||S.dirtyCash<=0||S.wash?'disabled':''}>过账 ${fmt(S.dirtyCash)}</button>
+    </div>
+    <div class="hint" style="margin-top:6px">${S.wash ? `账上还有一笔 ${fmt(S.wash.net)}，${S.wash.wait} 年后到。` : `不明账 ${fmt(S.dirtyCash)}。`}</div>
+  </div>
+  <div class="card">
+    <h3>择偶</h3>
+    <p class="hint" style="margin-top:3px">每年只能约一次，三次成功结为伴侣。</p>
+    <div style="margin-top:4px">${dates}</div>
+  </div>`;
+}
+
+function viewLog(){
+  const tips = [
+    '传闻不一定真，眼力越高越准。',
+    '单子按客户价成交，比市价高，但货要自己备。',
+    '热度越低，合法生意越稳；偏门越热越亏。',
+    '贷款能把档位提一档，还不上会连锁爆炸。',
+    '健康到 0 直接结束，别把身体当无限资源。'
+  ];
+  return `<div class="card">
+    <div class="row"><h3>流水</h3>
+      <button class="btn sm ghost" data-act="modal" data-k="giveup">收山</button></div>
+    <div style="margin-top:8px">
+      ${S.log.slice(0,40).map(l => `<div class="logline"><span class="age">${l.age}</span><span class="${l.tone==='good'?'good':l.tone==='bad'?'bad':l.tone==='warn'?'warn':''}">${esc(l.text)}</span></div>`).join('') || '<p class="hint">还没有记录。</p>'}
+    </div>
+  </div>
+  <div class="card">
+    <h3>这一局</h3>
+    <div class="stat"><span>出身</span><b>${ORIGINS[S.origin].name} · ${MODES[S.mode].name}</b></div>
+    <div class="stat"><span>峰值净值</span><b class="num">${fmt(S.peak)}</b></div>
+    <div class="stat"><span>已达成里程碑</span><b>${S.milestones.length ? S.milestones.join('、') : '无'}</b></div>
+    <div class="stat"><span>履约单数</span><b class="num">${S.ordersDone||0}</b></div>
+    <div class="stat"><span>技能</span><b>${SKILL_KEYS.map(k=>`${SKILLS[k].name}${S.skills[k]}`).join(' ')}</b></div>
+    <div class="divider"></div>
+    <h3>小提示</h3>
+    <div class="hint" style="margin-top:4px">${tips.map(t=>`· ${t}`).join('<br>')}</div>
+  </div>`;
+}
+
+/* ---------------- 视图：行动条 + 弹层 ---------------- */
+function viewActions(){
+  const warn = [];
+  if (S.health <= 30) warn.push(`<span class="bad">健康 ${Math.round(S.health)}，再不体检可能撑不到明年</span>`);
+  else if (S.health <= 50) warn.push(`<span class="warn">健康偏低（${Math.round(S.health)}），留意身体</span>`);
+  if (S.heat >= 75) warn.push(`<span class="bad">热度 ${Math.round(S.heat)}，严打年会被收拾</span>`);
+  if (S.debt > 0 && S.cash < interestDue(S)) warn.push(`<span class="warn">现金不够付利息 ${fmt(interestDue(S))}</span>`);
+  const warnHtml = warn.length ? `<div class="hint" style="margin-bottom:7px;line-height:1.75">${warn.join('<br>')}</div>` : '';
+  return `<div class="actions"><div class="card">
+    ${warnHtml}
+    <div class="row" style="gap:8px">
+      <div style="flex:1">
+        <div style="font-size:13px">${S.pendingReport ? '先看完这一年的账' : S.ap>0 ? `今年还剩 ${S.ap} 点行动力` : '行动力用完了'}</div>
+        <div class="hint" style="margin-top:1px">${S.ap>0?'没花完的行动力到年底作废':'买卖不花行动力，社交/学技能/偏门要花'}</div>
+      </div>
+      <button class="btn primary" data-act="next" ${busy(S)?'disabled':''}>
+        进入 ${S.age+1} 岁
+      </button>
+    </div>
+  </div></div>`;
+}
+
+function moneyInputModal(title, desc, k, val, extra){
+  return `<div class="sheet-wrap" data-close="1"><div class="sheet" data-stop="1">
+    <h2>${title}</h2>
+    <p class="hint" style="margin-top:4px">${desc}</p>
+    <input id="amt" type="number" inputmode="numeric" value="${Math.floor(val)}"
+      style="width:100%;margin-top:12px;padding:11px 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);color:var(--fg);font-size:16px;font-variant-numeric:tabular-nums"/>
+    ${extra || ''}
+    <div class="buys" style="margin-top:10px">
+      <button class="btn sm" data-act="quick" data-k="${k}" data-n=".25">¼</button>
+      <button class="btn sm" data-act="quick" data-k="${k}" data-n=".5">½</button>
+      <button class="btn sm" data-act="quick" data-k="${k}" data-n="1">全部</button>
+    </div>
+    <div style="margin-top:14px" class="stack">
+      <button class="btn primary block" data-act="confirm" data-k="${k}">确定</button>
+      <button class="btn ghost block" data-act="close">取消</button>
+    </div>
+  </div></div>`;
+}
+
+function viewModal(){
+  const m = UI.modal;
+  if (!m) return '';
+  const kind = m.split(':')[0];
+  const arg = m.slice(kind.length + 1);
+
+  if (kind === 'trade') {
+    const g = GOODS[arg];
+    const inv = S.inventory[arg];
+    const bq = buyQuote(S, arg, Math.max(1, Math.min(10, buyMax(S,arg,5000) || 1)));
+    const sq = sellQuote(S, arg, Math.max(1, inv));
+    const bunit = bq.base;
+    const unit = sq.base;
+    const maxBuy = buyMax(S, arg, 5000);
+    return `<div class="sheet-wrap" data-close="1"><div class="sheet" data-stop="1">
+      <h2>${g.name}</h2>
+      <p class="hint" style="margin-top:4px">现价 ${fmt(S.prices[arg])} · ${MOODS[S.moods[arg]]}</p>
+      <div class="stat" style="margin-top:8px"><span>持仓</span><b class="num">${inv}</b></div>
+      <div class="stat"><span>平均成本</span><b class="num">${fmt(avgCost(S,arg))}</b></div>
+      <div class="stat"><span>可买（留 5000 生活费）</span><b class="num">${maxBuy}</b></div>
+      <div class="stat"><span>买入单价（含冲击）</span><b class="num">${fmt(bq.unit)}</b></div>
+      <div class="stat"><span>卖出单价（含冲击）</span><b class="num">${fmt(sq.unit)}</b></div>
+      <div class="stat"><span>市场深度</span><b class="num">${Math.round(marketDepth(S,arg))} 件</b></div>
+      ${bargainOf(S,arg,'buy')>0
+        ? `<div class="stat"><span>已议价</span><b class="good">${(bargainOf(S,arg,'buy')*100).toFixed(1)}%</b></div>`
+        : `<button class="btn block" style="margin-top:8px" data-act="bargain" data-k="${arg}"
+             ${busy(S)||S.ap<1||S.cash<Math.round(3000+S.prices[arg]*1.2)?'disabled':''}>
+             谈一谈（1 行动力，${fmt(Math.round(3000+S.prices[arg]*1.2))}）</button>`}
+      <div class="buys" style="margin-top:12px">
+        ${[1,5,10].map(n=>`<button class="btn sm" data-act="buy" data-k="${arg}" data-n="${n}" ${maxBuy<n?'disabled':''}>买 ${n}</button>`).join('')}
+        <button class="btn sm" data-act="buymax" data-k="${arg}" ${maxBuy<=0?'disabled':''}>满仓 ${maxBuy}</button>
+      </div>
+      <div class="buys" style="margin-top:6px">
+        ${[1,5,10].map(n=>`<button class="btn sm" data-act="sell" data-k="${arg}" data-n="${n}" ${inv<n||S.moods[arg]==='frozen'?'disabled':''}>卖 ${n}</button>`).join('')}
+        <button class="btn sm" data-act="sellall" data-k="${arg}" ${inv<1||S.moods[arg]==='frozen'?'disabled':''}>全卖</button>
+      </div>
+      <button class="btn ghost block" style="margin-top:14px" data-act="close">关闭</button>
+    </div></div>`;
+  }
+
+  if (kind === 'in') {
+    const k = arg;
+    return moneyInputModal(`转入${ACCOUNTS[k].name}`, `可转 ${fmt(S.cash)}`, `in:${k}`, Math.round(S.cash*.5));
+  }
+  if (kind === 'out') {
+    const k = arg;
+    return moneyInputModal(`转出${ACCOUNTS[k].name}`, `账上 ${fmt(S.account[k])}`, `out:${k}`, S.account[k]);
+  }
+  if (kind === 'borrow') {
+    const room = Math.max(0, S.creditLine - S.debt);
+    return moneyInputModal('借钱', `可借 ${fmt(room)} · 年息 ${(MODES[S.mode].interest*100).toFixed(0)}%`, 'borrow', Math.round(room*.5));
+  }
+  if (kind === 'repay') {
+    return moneyInputModal('还款', `负债 ${fmt(S.debt)} · 现金 ${fmt(S.cash)}`, 'repay', Math.min(S.cash, S.debt));
+  }
+  if (kind === 'inv') {
+    const k = arg;
+    const cur = S.companies[k] || 0;
+    return moneyInputModal(`追加 ${COMPANIES[k].name}`, `现有 ${fmt(cur)} · 现金 ${fmt(S.cash)}`, `inv:${k}`, Math.round(S.cash*.5));
+  }
+  if (kind === 'div') {
+    const k = arg;
+    return moneyInputModal(`抽回 ${COMPANIES[k].name}`, `账面 ${fmt(S.companies[k]||0)}`, `div:${k}`, S.companies[k]||0);
+  }
+  if (kind === 'den') {
+    return moneyInputModal('地下局', `手上现金 ${fmt(S.cash)}。这一把押多少？`, 'den', Math.round(S.cash*.3),
+      '<p class="hint" style="margin-top:6px">赢了回来约 1.55–2.45 倍，进不明账；热度会涨。</p>');
+  }
+  if (kind === 'wash') {
+    return moneyInputModal('过账', `不明账 ${fmt(S.dirtyCash)}。折损 12%–55%，热度越高越亏。`, 'wash', S.dirtyCash);
+  }
+  if (kind === 'history') return viewHistory();
+
+  if (kind === 'settings') {
+    const seg = (key, opts) => `<div class="buys" style="margin-top:6px">
+      ${opts.map(o => `<button class="btn sm ${SET[key]===o.v?'sel':''}"
+        data-act="setOpt" data-k="${key}:${o.v}">${o.label}</button>`).join('')}
+    </div>`;
+    return `<div class="sheet-wrap" data-close="1"><div class="sheet" data-stop="1">
+      <h2>设置</h2>
+      <p class="hint" style="margin-top:4px">随时可改，立即生效。</p>
+
+      <div class="row" style="margin-top:16px">
+        <div><div style="font-size:14px">音效</div><div class="hint">点击、买卖、年终的提示音</div></div>
+        <button class="btn sm ${SET.sfx?'sel':''}" data-act="toggle" data-k="sfx">${SET.sfx?'开':'关'}</button>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <div><div style="font-size:14px">震动</div><div class="hint">需要手机支持触觉反馈</div></div>
+        <button class="btn sm ${SET.haptics?'sel':''}" data-act="toggle" data-k="haptics">${SET.haptics?'开':'关'}</button>
+      </div>
+      <div style="margin-top:14px">
+        <div style="font-size:14px">字号</div>
+        ${seg('fontSize', [{v:'small',label:'小'},{v:'normal',label:'标准'},{v:'large',label:'大'}])}
+      </div>
+
+      <div class="divider"></div>
+      <h3>记录</h3>
+      <div class="buys" style="margin-top:8px">
+        <button class="btn sm" data-act="modal" data-k="history">历史战绩（${loadHistory().length}）</button>
+      </div>
+
+      <div class="divider"></div>
+      <h3>存档</h3>
+      <p class="hint" style="margin-top:3px">换手机、清缓存前先导出一份。</p>
+      <div class="buys" style="margin-top:8px">
+        <button class="btn sm" data-act="exportSave">导出存档</button>
+        <button class="btn sm" data-act="importSave">导入存档</button>
+        <button class="btn sm danger" data-act="wipeSave">清空进度</button>
+      </div>
+      <textarea id="savebox" placeholder="导出的存档会出现在这里；粘贴一段存档后点导入"
+        style="width:100%;height:70px;margin-top:8px;padding:9px;border-radius:10px;background:var(--surface2);
+        border:1px solid var(--border);color:var(--fg);font-size:11px;font-family:monospace;resize:vertical"></textarea>
+
+      <div class="divider"></div>
+      <p class="hint">版本 4.1 · 单机游戏，存档只在本机。清除浏览器数据会丢档。</p>
+      <button class="btn ghost block" style="margin-top:14px" data-act="close">关闭</button>
+    </div></div>`;
+  }
+
+  if (kind === 'giveup') {
+    return `<div class="sheet-wrap" data-close="1"><div class="sheet" data-stop="1">
+      <h2>确定收山？</h2>
+      <p class="hint" style="margin-top:6px">这会提前结束这一局，按当前净值结算。</p>
+      <div class="stack" style="margin-top:14px">
+        <button class="btn primary block" data-act="doRetire">确定收山</button>
+        <button class="btn ghost block" data-act="close">再干几年</button>
+      </div>
+    </div></div>`;
+  }
+  return '';
+}
+
+/* ---------------- 视图：历史战绩 ---------------- */
+function viewHistoryBrief(){
+  const list = loadHistory();
+  if (list.length <= 1) return '';
+  const wins = list.filter(r => r.won).length;
+  return `<p class="hint" style="margin-top:16px">
+    玩过 ${list.length} 局，达标 ${wins} 局。
+    <button class="btn sm ghost" style="margin-left:6px" data-act="modal" data-k="history">看全部</button>
+  </p>`;
+}
+
+function viewHistory(){
+  const list = loadHistory();
+  const fmtD = t => {
+    try {
+      const d = new Date(t);
+      return `${d.getMonth() + 1}/${d.getDate()}`;
+    } catch (e) { return ''; }
+  };
+  return `<div class="sheet-wrap" data-close="1"><div class="sheet" data-stop="1">
+    <h2>历史战绩</h2>
+    <p class="hint" style="margin-top:4px">最近 ${list.length} 局。</p>
+    <div style="margin-top:12px;max-height:60vh;overflow-y:auto">
+      ${list.length === 0 ? '<p class="hint">还没有记录。</p>' : list.map(r => `
+        <div class="row" style="padding:8px 0;border-bottom:1px dashed #2c271f;align-items:flex-start">
+          <div style="flex:1">
+            <div style="font-size:13px">
+              <b class="${r.won ? 'good' : 'muted'}">${r.rank}</b>
+              · ${ORIGINS[r.origin] ? ORIGINS[r.origin].name : r.origin}
+              ${r.talent && TALENTS[r.talent] ? '· ' + TALENTS[r.talent].name : ''}
+            </div>
+            <div class="hint">${esc(r.title)} · ${r.age} 岁 ${fmtD(r.at)}</div>
+          </div>
+          <div style="text-align:right">
+            <div class="num" style="font-size:13px">${fmt(r.nw)}</div>
+            <div class="hint">峰值 ${fmt(r.peak)}</div>
+          </div>
+        </div>`).join('')}
+    </div>
+    <button class="btn ghost block" style="margin-top:14px" data-act="close">关闭</button>
+  </div></div>`;
+}
+
+/* ---------------- 视图：事件 / 年报 ---------------- */
+function viewEvent(){
+  const ev = S.pendingEvent;
+  if (!ev) return '';
+  return `<div class="sheet-wrap"><div class="sheet" data-stop="1">
+    <p class="kicker" style="font-size:11px;letter-spacing:.24em;color:var(--subtle)">${S.age} 岁 · 事</p>
+    <h2 style="margin-top:6px">${ev.title}</h2>
+    <p class="muted" style="margin-top:6px;font-size:13.5px">${ev.body}</p>
+    <div style="margin-top:10px">
+      ${ev.choices.map(c => `<button class="option" data-act="choose" data-k="${c.id}">
+        <div class="t">${c.label}</div>
+        ${c.hint?`<div class="d">${c.hint}</div>`:''}
+      </button>`).join('')}
+    </div>
+  </div></div>`;
+}
+
+function viewReport(){
+  const r = S.pendingReport;
+  if (!r) return '';
+  const good = r.delta >= 0;
+  return `<div class="sheet-wrap"><div class="sheet" data-stop="1">
+    <p class="kicker" style="font-size:11px;letter-spacing:.24em;color:var(--subtle)">年度结算</p>
+    <h2 style="margin-top:6px">${r.age} 岁 · ${CLIMATES[r.climate].name}</h2>
+    <p class="${good?'good':'bad'}" style="margin-top:4px;font-size:19px;font-weight:600;font-variant-numeric:tabular-nums">
+      ${delta(r.delta)}</p>
+    <p class="hint" style="margin-top:2px">净值 ${fmt(r.net)}</p>
+    <div class="yearbar">${Array.from({length: S.retireAge-20},(_,i)=>
+      `<i class="${i < r.age-20 ? 'on':''}"></i>`).join('')}</div>
+    <div style="margin-top:12px;max-height:44vh;overflow-y:auto">
+      ${r.notes.map(n => `<div class="report-line"><span>${esc(n)}</span></div>`).join('')}
+    </div>
+    <button class="btn primary block" style="margin-top:16px" data-act="ack">继续</button>
+  </div></div>`;
+}
+
+function viewEnd(){
+  const e = ending(S);
+  const achv = Object.keys(ACHV);
+  const achvHtml = achv.map(k =>
+    `<span class="${ACHV_OWNED[k]?'':'off'}">${ACHV[k]}</span>`).join('');
+  const reason = S.endReason === 'death' ? '身体垮了' : S.endReason === 'bankrupt' ? '破产清算' : '退休';
+  return `<div style="padding-top:44px">
+    <p class="kicker" style="font-size:11px;letter-spacing:.26em;color:var(--subtle)">${reason} · ${S.age} 岁</p>
+    <div style="display:flex;align-items:baseline;gap:12px;margin-top:8px">
+      <div class="rank">${e.rank}</div>
+      <div>
+        <div style="font-size:17px;font-weight:600">${e.title}</div>
+        <div class="hint" style="margin-top:2px">${e.parent}</div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:18px">
+      <div class="stat"><span>终局净值</span><b class="num ${e.nw>=GOAL?'good':''}">${fmt(e.nw)}</b></div>
+      <div class="stat"><span>峰值</span><b class="num">${fmt(S.peak)}</b></div>
+      <div class="stat"><span>达标年龄</span><b>${S.goalAge?S.goalAge+' 岁':'未达成'}</b></div>
+      <div class="stat"><span>出身 / 难度</span><b>${ORIGINS[S.origin].name} · ${MODES[S.mode].name}</b></div>
+      <div class="stat"><span>天赋</span><b>${S.talent ? TALENTS[S.talent].name : '—'}</b></div>
+      <div class="stat"><span>${esc(e.line)}</span></div>
+    </div>
+    <p class="section-title">这一生怎么过的</p>
+    <div class="card">
+      ${(e.dims || []).map(d => `
+        <div style="margin-bottom:9px">
+          <div class="row" style="font-size:12.5px">
+            <span class="muted">${d.name}</span>
+            <span class="num">${d.text}</span>
+          </div>
+          <div class="track" style="height:4px;border-radius:2px;background:#2a251f;margin-top:4px;overflow:hidden">
+            <div style="height:100%;width:${Math.round(clamp(d.pct,0,1)*100)}%;background:var(--accent);border-radius:2px"></div>
+          </div>
+        </div>`).join('')}
+      ${e.desc ? `<p class="hint" style="margin-top:10px">${e.desc}</p>` : ''}
+    </div>
+    <p class="section-title">成就墙</p>
+    <div class="achv">${achvHtml}</div>
+    <p class="section-title">这一局做过的事</p>
+    <div class="card">
+      <div class="hint">
+        履约 ${S.ordersDone||0} 单 · 里程碑 ${S.milestones.length}/4 · 技能 ${SKILL_KEYS.map(k=>S.skills[k]).join('/')} · 峰值热度 ${S.peakHeat||S.heat}
+      </div>
+    </div>
+    <div class="stack" style="margin-top:18px">
+      <button class="btn primary block" data-act="again" data-k="${S.origin}">再来一局（同出身）</button>
+      <button class="btn block" data-act="title">换出身重开</button>
+      <button class="btn ghost block" data-act="shareRun">复制这局战报</button>
+      <button class="btn ghost block" data-act="modal" data-k="history">历史战绩</button>
+    </div>
+    ${viewHistoryBrief()}
+    <p class="hint" style="margin-top:18px">成就永久保存，换局不清空。</p>
+  </div>`;
+}
+
+/* ---------------- 事件绑定 ---------------- */
+function findModalInput(){ return document.getElementById('amt'); }
+
+const FEEDBACK_MAP = {
+  buy:'buy', buymax:'buy', sell:'sell', sellall:'sell',
+  expand:'coin', invest:'coin', hire:'coin', fulfill:'coin', wash:'coin',
+  learn:'good', date:'good', bargain:'good', intel:'good', act:'good',
+  den:'bad', next:'year', stance:'click', tab:'click'
+};
+
+root.addEventListener('click', ev => {
+  const tgt = ev.target.closest('[data-act]');
+  const closed = ev.target.closest('[data-close]');
+  if (!tgt && closed && !ev.target.closest('[data-stop]')) { UI.modal = null; render(); return; }
+  if (!tgt) return;
+  const act = tgt.dataset.act, k = tgt.dataset.k, n = tgt.dataset.n;
+  if (tgt.disabled) return;
+  const fb = FEEDBACK_MAP[act];
+  if (fb) feedback(fb);
+
+  switch (act) {
+    case 'pick': {
+      UI.pick = { origin: k, mode: tgt.dataset.mode || 'normal', opts: pickTalents() };
+      render(); return;
+    }
+    case 'chooseTalent': {
+      const p = UI.pick;
+      if (p) start(p.origin, p.mode, k);
+      return;
+    }
+    case 'back': { UI.pick = null; render(); return; }
+    case 'tab': { UI.tab = k; UI.modal = null; render(); scrollTop(); return; }
+    case 'modal': { UI.modal = k; render(); return; }
+    case 'close': { UI.modal = null; render(); return; }
+    case 'settings': { UI.modal = 'settings'; feedback('click'); render(); return; }
+    case 'introNext': {
+      feedback('click');
+      if (INTRO_STEP >= INTRO_PAGES.length - 1) { INTRO_STEP = -1; markIntroSeen(); }
+      else INTRO_STEP += 1;
+      render(); return;
+    }
+    case 'introSkip': { INTRO_STEP = -1; markIntroSeen(); render(); return; }
+    case 'shareRun': {
+      const e = ending(S);
+      const text = `我在《先挣一个亿》里${e.won ? '达成' : '没达成'}了小目标。\n`
+        + `评级 ${e.rank} · ${S.age} 岁 · 终局 ${fmt(e.nw)}\n`
+        + `出身 ${ORIGINS[S.origin].name}${S.talent ? ' · ' + TALENTS[S.talent].name : ''}\n`
+        + `${e.title}`;
+      let done = false;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text);
+          done = true;
+        }
+      } catch (err) {}
+      if (!done) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          done = true;
+        } catch (err) {}
+      }
+      toast(done ? '战报已复制' : '复制失败，请手动截图');
+      return;
+    }
+    case 'toggle': {
+      SET[k] = !SET[k];
+      saveSettings();
+      if (SET[k]) feedback('click');
+      render(); return;
+    }
+    case 'setOpt': {
+      const i = k.indexOf(':');
+      SET[k.slice(0, i)] = k.slice(i + 1);
+      applySettings(); saveSettings(); feedback('click'); render(); return;
+    }
+    case 'exportSave': {
+      const box = document.getElementById('savebox');
+      if (!box) return;
+      try {
+        box.value = S ? btoa(unescape(encodeURIComponent(JSON.stringify(S)))) : '';
+        box.select();
+        toast('已生成存档，长按复制');
+      } catch (e) { toast('导出失败'); }
+      return;
+    }
+    case 'importSave': {
+      const box = document.getElementById('savebox');
+      if (!box || !box.value.trim()) { toast('先粘贴存档'); return; }
+      try {
+        const st = JSON.parse(decodeURIComponent(escape(atob(box.value.trim()))));
+        if (!st || typeof st.v !== 'number') throw new Error('bad');
+        S = st; UI.modal = null; save(); render(); toast('存档已导入');
+      } catch (e) { toast('存档格式不对'); }
+      return;
+    }
+    case 'wipeSave': {
+      let ok = false;
+      try { ok = window.confirm('清空进度？成就和你这一局都会没。'); } catch (e) { ok = false; }
+      if (!ok) return;
+      try { Storage.del(SAVE_KEY); } catch (e) {}
+      S = null; UI.modal = null; render(); return;
+    }
+    case 'buy': { buyGood(S, k, +n); commit(); return; }
+    case 'buymax': { const m = buyMax(S,k,5000); if (m>0) buyGood(S,k,m); commit(); return; }
+    case 'sell': { sellGood(S, k, +n); commit(); return; }
+    case 'sellall': { sellGood(S, k, S.inventory[k]); commit(); return; }
+    case 'expand': { expand(S); commit(); return; }
+    case 'learn': { learn(S, k); commit(); return; }
+    case 'stance': { setStance(S, k, n); commit(); return; }
+    case 'hire': { hire(S, k); commit(); return; }
+    case 'invest': { invest(S, k, COMPANIES[k].minInvest); commit(); return; }
+    case 'house': { buyHouse(S, k); commit(); return; }
+    case 'car': { buyCar(S, k); commit(); return; }
+    case 'act': { doAct(S, k); commit(); return; }
+    case 'intel': { doIntel(S, k); commit(); return; }
+    case 'bargain': { bargain(S, k); commit(); return; }
+    case 'date': { date(S, k); commit(); return; }
+    case 'leave': { leavePartner(S); commit(); return; }
+    case 'fulfill': { fulfill(S, k); commit(); return; }
+    case 'next': { nextYear(S); UI.modal = null; commit(); if (S.pendingReport) UI.modal = null; render(); return; }
+    case 'ack': { ackReport(S); commit(); render(); return; }
+    case 'choose': { applyEvent(S, k); commit(); render(); return; }
+    case 'confirm': { doConfirm(k); return; }
+    case 'quick': { quickFill(k, n); return; }
+    case 'doRetire': { retireNow(S); UI.modal = null; commit(); render(); return; }
+    case 'again': { start(k, S.mode); return; }
+    case 'title': { S = null; UI.modal = null; save(); render(); return; }
+  }
+});
+
+function scrollTop(){ try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {} }
+
+function quickFill(k, f){
+  const el = findModalInput();
+  if (!el) return;
+  let max = 0;
+  const kind = k.split(':')[0];
+  const arg = k.slice(kind.length + 1);
+  if (kind === 'in') max = S.cash;
+  else if (kind === 'out') max = S.account[arg];
+  else if (kind === 'borrow') max = Math.max(0, S.creditLine - S.debt);
+  else if (kind === 'repay') max = Math.min(S.cash, S.debt);
+  else if (kind === 'inv') max = S.cash;
+  else if (kind === 'div') max = S.companies[arg] || 0;
+  else if (kind === 'den') max = S.cash;
+  else if (kind === 'wash') max = S.dirtyCash;
+  el.value = Math.max(0, Math.floor(max * parseFloat(f)));
+}
+
+function doConfirm(k){
+  const el = findModalInput();
+  const amt = el ? Math.floor(parseFloat(el.value || '0')) : 0;
+  if (!isFinite(amt) || amt <= 0) { toast('填个数字。'); return; }
+  const kind = k.split(':')[0];
+  const arg = k.slice(kind.length + 1);
+  switch (kind) {
+    case 'in': accIn(S, arg, amt); break;
+    case 'out': accOut(S, arg, amt); break;
+    case 'borrow': borrow(S, amt); break;
+    case 'repay': repay(S, amt); break;
+    case 'inv': invest(S, arg, amt); break;
+    case 'div': divest(S, arg, amt); break;
+    case 'den': den(S, amt); break;
+    case 'wash': wash(S, amt); break;
+  }
+  UI.modal = null;
+  commit();
+}
+
+function commit(){
+  save();
+  render();
+  if (NEW_ACHV.length) {
+    feedback('achievement');
+    const names = NEW_ACHV.splice(0).map(k => ACHV[k]);
+    toast('成就：' + names.join('、'));
+  }
+  if (S && S.ended && !S._endSfx) {
+    S._endSfx = true;
+    feedback(ending(S).won ? 'win' : 'bad');
+    recordRun(S);
+    HISTORY_RECORDED = true;
+  }
+}
+
+/* ---------------- 安全网：出错可见 ---------------- */
+function showFatal(msg){
+  try {
+    var el = document.getElementById('app');
+    if (!el) return;
+    el.innerHTML = '<div style="padding:32px 20px;font:14px/1.8 -apple-system,sans-serif;color:#efe7db;background:#12100e;min-height:100vh">'
+      + '<div style="font-size:20px;font-weight:600;margin-bottom:12px">游戏没能启动</div>'
+      + '<div style="color:#e0705f;font-family:monospace;font-size:12px;word-break:break-all;background:#1b1815;padding:12px;border-radius:10px">'
+      + String(msg).replace(/[&<>]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]; })
+      + '</div>'
+      + '<div style="color:#a99e8f;font-size:12px;margin-top:14px">请把这个提示截图发给助手。</div></div>';
+  } catch (e) {}
+}
+
+if (typeof window !== 'undefined' && window.addEventListener) {
+  window.addEventListener('error', function (e) {
+    if (!document.getElementById('app') || !document.getElementById('app').innerHTML.trim()) {
+      showFatal((e && (e.message || e.error)) || 'unknown error');
+    }
+  });
+}
+
+/* ---------------- 启动 ---------------- */
+(function boot(){
+  try {
+  const st = load();
+  if (st && !st.ended) { S = st; }
+  else if (st && st.ended) { S = st; }
+  render();
+
+  window.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { UI.modal = null; render(); }
+    if (e.key === 'Enter' && UI.modal) {
+      const el = document.activeElement;
+      if (el && el.id === 'amt') { e.preventDefault(); doConfirm(UI.modal); }
+    }
+  });
+  document.addEventListener('input', e => {
+    if (e.target.id === 'amt') e.target.value = e.target.value.replace(/[^\d.]/g, '');
+  });
+  } catch (err) {
+    showFatal((err && err.message ? err.message : String(err)) + '\n' + (err && err.stack ? err.stack : ''));
+  }
+})();
+
+</script>
+</body>
+</html>
