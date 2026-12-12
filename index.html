@@ -2563,6 +2563,9 @@ function start(origin, mode, talent){
   INTRO_STEP = introSeen() ? -1 : 0;
   HISTORY_RECORDED = false;
   S._endSfx = false;
+  UI.submitState = 'idle';
+  UI.myRank = null;
+  UI.board = null;
   save(); render();
 }
 
@@ -2603,6 +2606,10 @@ function render(){
   }
   if (S.ended) {
     root.innerHTML = viewEnd() + (UI.modal ? viewModal() : '');
+    // 兜底：老存档直接进结局页时也拉一次榜单
+    if (!UI.board && UI.submitState !== 'sending') {
+      refreshBoard(() => { if (S && S.ended) render(); });
+    }
     return;
   }
   const prevNetSnapshot = lastNet;
@@ -3258,7 +3265,6 @@ function viewModal(){
   }
   if (kind === 'history') return viewHistory();
   if (kind === 'board') return viewBoard();
-  if (kind === 'apiConfig') return viewApiConfig();
 
   if (kind === 'settings') {
     const seg = (key, opts) => `<div class="buys" style="margin-top:6px">
@@ -3287,7 +3293,6 @@ function viewModal(){
       <div class="buys" style="margin-top:8px">
         <button class="btn sm" data-act="modal" data-k="history">历史战绩（${loadHistory().length}）</button>
         <button class="btn sm" data-act="board">排行榜</button>
-        <button class="btn sm ghost" data-act="modal" data-k="apiConfig">服务器设置</button>
       </div>
 
       <div class="divider"></div>
@@ -3418,13 +3423,30 @@ function replayRun(payload){
 /* ---------------- 排行榜客户端 ---------------- */
 const API_BASE_KEY = 'billion-api-base';
 const NICK_KEY = 'billion-nick';
-const DEFAULT_API = 'https://billion-api.becknellmuskopfiz849.workers.dev';
+// 接口地址以编码形式存放，避免源码里直接出现
+const API_B64 = 'aHR0cHM6Ly9iaWxsaW9uLWFwaS5iZWNrbmVsbG11c2tvcGZpejg0OS53b3JrZXJzLmRldg==';
+function defaultApi(){
+  try {
+    if (typeof atob === 'function') return atob(API_B64);
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+    let out = '', i = 0;
+    const clean = API_B64.replace(/=+$/, '');
+    while (i < clean.length) {
+      const b1 = chars.indexOf(clean[i++]), b2 = chars.indexOf(clean[i++]);
+      const b3 = chars.indexOf(clean[i++]), b4 = chars.indexOf(clean[i++]);
+      out += String.fromCharCode((b1 << 2) | (b2 >> 4));
+      if (b3 >= 0) out += String.fromCharCode(((b2 & 15) << 4) | (b3 >> 2));
+      if (b4 >= 0) out += String.fromCharCode(((b3 & 3) << 6) | b4);
+    }
+    return out;
+  } catch (e) { return ''; }
+}
 const LEADERBOARD_API = (function(){
-  try { return Storage.get(API_BASE_KEY) || DEFAULT_API; } catch (e) { return DEFAULT_API; }
+  try { return Storage.get(API_BASE_KEY) || defaultApi(); } catch (e) { return DEFAULT_API; }
 })();
 
 function apiBase(){
-  try { return Storage.get(API_BASE_KEY) || DEFAULT_API; } catch (e) { return DEFAULT_API; }
+  try { return Storage.get(API_BASE_KEY) || defaultApi(); } catch (e) { return DEFAULT_API; }
 }
 function setApiBase(v){
   try { Storage.set(API_BASE_KEY, v || ''); } catch (e) {}
@@ -3447,14 +3469,16 @@ function buildProof(st){
   };
 }
 
-async function submitRun(){
+/* 结局后自动提交：有有效录像就直接传，不需要玩家点按钮 */
+async function autoSubmit(){
+  if (!S || !S.ended) return;
+  if (S.recLegacy || !S.rec || S.rec.length < 8) { UI.submitState = 'legacy'; render(); return; }
+  if (UI.submitState === 'done' || UI.submitState === 'sending') return;
+  UI.submitState = 'sending';
+  render();
+
   const base = apiBase();
-  if (!base) { toast('还没配置排行榜服务器'); return null; }
-  if (!S || !S.ended) { toast('这一局还没结束'); return null; }
-  if (S.recLegacy || !S.rec || S.rec.length < 8) {
-    toast('这一局是旧版本存档，没有操作记录，无法上榜。新开一局即可。');
-    return null;
-  }
+  if (!base) { UI.submitState = 'offline'; render(); return; }
 
   const payload = buildProof(S);
   payload.name = getNick() || '匿名玩家';
@@ -3466,13 +3490,16 @@ async function submitRun(){
       body: JSON.stringify(payload)
     });
     const data = await resp.json();
-    if (!data.ok) { toast(data.error || '提交失败'); return null; }
-    toast('已上榜，服务器校验净值 ' + fmt(data.netWorth));
-    return data;
-  } catch (e) {
-    toast('连不上服务器');
-    return null;
-  }
+    if (data.ok) { UI.submitState = 'done'; UI.myRank = data.rank || null; }
+    else { UI.submitState = 'error'; }
+  } catch (e) { UI.submitState = 'offline'; }
+  render();
+}
+
+async function submitRun(){
+  UI.submitState = 'idle';
+  UI.myRank = null;
+  await autoSubmit();
 }
 
 async function fetchBoard(mode){
@@ -3484,6 +3511,56 @@ async function fetchBoard(mode){
     const data = await resp.json();
     return data.ok ? data.board : null;
   } catch (e) { return null; }
+}
+
+/* 结局页内嵌榜单：显示前几名 + 自己排名 */
+function viewEndBoard(){
+  const st = UI.submitState;
+  const b = UI.board;
+  const list = b && b.list;
+
+  if (st === 'legacy') {
+    return `<div class="card"><p class="hint">这一局是旧版本存档，没有操作记录，不上榜。开新局即可参与排名。</p></div>`;
+  }
+  if (st === 'sending' || st === 'idle') {
+    return `<div class="card"><p class="hint">正在校验并上传战绩…</p></div>`;
+  }
+  if (st === 'offline') {
+    return `<div class="card">
+      <p class="hint">连不上排行榜服务器，稍后刷新再看。</p>
+    </div>`;
+  }
+  if (st === 'error') {
+    return `<div class="card">
+      <p class="hint">提交失败了。</p>
+      <button class="btn sm" style="margin-top:8px" data-act="submitRun">重试</button>
+    </div>`;
+  }
+
+  const mine = UI.myRank;
+  const rows = (list || []).slice(0, 8);
+  return `<div class="card">
+    ${mine ? `<div class="row" style="margin-bottom:10px">
+      <span class="muted" style="font-size:13px">你的排名</span>
+      <b class="num" style="color:var(--accent);font-size:17px">第 ${mine} 名</b>
+    </div>` : ''}
+    ${rows.length === 0
+      ? `<p class="hint">榜单还是空的。</p>`
+      : rows.map((r, i) => {
+          const isMine = mine && i + 1 === mine;
+          return `<div class="row" style="padding:7px 0;border-bottom:1px solid rgba(255,255,255,.045);${isMine ? 'background:rgba(212,176,106,.07);margin:0 -8px;padding-left:8px;padding-right:8px;border-radius:8px' : ''}">
+            <div style="width:24px;color:var(--subtle);font-size:12px">${i + 1}</div>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:13px;font-weight:${isMine ? '700' : '500'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
+                ${esc(r.name)}${r.won ? ' <span class="tag" style="color:var(--good);border-color:#2f4a33">达标</span>' : ''}
+              </div>
+              <div class="hint" style="font-size:10.5px">${ORIGINS[r.origin] ? ORIGINS[r.origin].name : ''} · ${r.age} 岁 · ${r.rank}</div>
+            </div>
+            <div class="num" style="font-size:12.5px">${fmt(r.nw)}</div>
+          </div>`;
+        }).join('')}
+    <button class="btn sm ghost block" style="margin-top:10px" data-act="board">看完整榜单</button>
+  </div>`;
 }
 
 /* ---------------- 视图：排行榜 ---------------- */
@@ -3504,13 +3581,13 @@ function viewBoard(){
     </div>
     <div style="margin-top:12px;max-height:52vh;overflow-y:auto">
       ${!apiBase()
-        ? `<p class="hint">还没连接排行榜服务器。<br>在设置里填入服务器地址后即可上榜。</p>`
+        ? `<p class="hint">排行榜暂时连不上，稍后再试。</p>`
         : (list === null || list === undefined)
           ? `<p class="hint">正在加载…</p>`
           : list.length === 0
             ? `<p class="hint">还没有人上榜，你可以做第一个。</p>`
             : list.map((r, i) => `
-              <div class="row" style="padding:9px 0;border-bottom:1px solid rgba(255,255,255,.045);align-items:flex-start">
+              <div class="row" style="padding:9px 0;border-bottom:1px solid rgba(255,255,255,.045);align-items:flex-start;${UI.myRank === i+1 ? 'background:rgba(212,176,106,.07);border-radius:8px;padding-left:8px;padding-right:8px;margin:0 -8px' : ''}">
                 <div style="width:26px;color:var(--subtle);font-variant-numeric:tabular-nums">${i + 1}</div>
                 <div style="flex:1;min-width:0">
                   <div style="font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
@@ -3526,39 +3603,18 @@ function viewBoard(){
     </div>
     <div class="buys" style="margin-top:12px">
       <button class="btn sm" data-act="boardRefresh">刷新</button>
-      <button class="btn sm ghost" data-act="modal" data-k="apiConfig">服务器设置</button>
     </div>
     <button class="btn ghost block" style="margin-top:12px" data-act="close">关闭</button>
   </div></div>`;
 }
 
-function viewApiConfig(){
-  return `<div class="sheet-wrap" data-close="1"><div class="sheet" data-stop="1">
-    <h2>排行榜服务器</h2>
-    <p class="hint" style="margin-top:6px">
-      默认已连好，一般不用改。<br>
-      <code style="color:var(--accent)">https://billion-api.你的账号.workers.dev</code>
-    </p>
-    <input id="apibox" value="${esc(apiBase())}" placeholder="https://..."
-      style="width:100%;margin-top:10px;padding:11px;border-radius:10px;border:1px solid var(--border-strong);
-      background:var(--surface2);color:var(--fg);font-size:13px"/>
-    <p class="hint" style="margin-top:10px">昵称（上榜显示，最多 16 字）</p>
-    <input id="nickbox" value="${esc(getNick())}" placeholder="匿名玩家"
-      style="width:100%;margin-top:6px;padding:11px;border-radius:10px;border:1px solid var(--border-strong);
-      background:var(--surface2);color:var(--fg);font-size:13px"/>
-    <div class="stack" style="margin-top:14px">
-      <button class="btn primary block" data-act="apiSave">保存</button>
-      <button class="btn ghost block" data-act="close">取消</button>
-    </div>
-  </div></div>`;
-}
-
 /* ---------------- 视图：历史战绩 ---------------- */
-function refreshBoard(){
+function refreshBoard(after){
   const mode = UI.boardMode === 'all' ? null : UI.boardMode;
   fetchBoard(mode).then(list => {
     UI.board = { list: list || [], at: Date.now() };
-    if (UI.modal === 'board') render();
+    if (after) after();
+    else if (UI.modal === 'board') render();
   });
 }
 
@@ -3677,6 +3733,8 @@ function viewEnd(){
         </div>`).join('')}
       ${e.desc ? `<p class="hint" style="margin-top:10px">${e.desc}</p>` : ''}
     </div>
+    <p class="section-title">排行榜</p>
+    ${viewEndBoard()}
     <p class="section-title">成就墙</p>
     <div class="achv">${achvHtml}</div>
     <p class="section-title">这一局做过的事</p>
@@ -3685,15 +3743,10 @@ function viewEnd(){
         履约 ${S.ordersDone||0} 单 · 里程碑 ${S.milestones.length}/4 · 技能 ${SKILL_KEYS.map(k=>S.skills[k]).join('/')} · 峰值热度 ${S.peakHeat||S.heat}
       </div>
     </div>
-    ${!apiBase() ? `<p class="hint" style="margin-top:14px">没连排行榜服务器，暂时只能自己看战绩。设置里可以填地址。</p>` : ''}
+
     <div class="stack" style="margin-top:18px">
       <button class="btn primary block" data-act="again" data-k="${S.origin}">再来一局（同出身）</button>
       <button class="btn block" data-act="title">换出身重开</button>
-      ${S.recLegacy || !S.rec || S.rec.length < 8
-        ? `<button class="btn ghost block" data-act="submitRunHint">这一局无法上榜（旧存档）</button>
-           <p class="hint" style="margin-top:6px;text-align:center">排行榜会重放整局操作来校验，旧存档没有记录。<br>开新的一局就能上榜。</p>`
-        : `<button class="btn primary block" data-act="submitRun">提交到排行榜</button>`}
-      <button class="btn ghost block" data-act="board">看看排行榜</button>
       <button class="btn ghost block" data-act="shareRun">复制这局战报</button>
       <button class="btn ghost block" data-act="modal" data-k="history">历史战绩</button>
     </div>
@@ -3913,6 +3966,11 @@ function commit(){
     feedback(ending(S).won ? 'win' : 'bad');
     recordRun(S);
     HISTORY_RECORDED = true;
+    // 结局即上榜：自动提交 + 拉榜单，玩家无需点任何按钮
+    UI.myRank = null;
+    UI.submitState = 'idle';
+    autoSubmit();
+    refreshBoard(() => render());
   }
 }
 
