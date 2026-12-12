@@ -1013,7 +1013,9 @@ function invest(st, k, amt){
 }
 function setStance(st, k, s){
   if (busy(st) || st.ended || !st.companies[k]) return st;
-  st.stances[k] = s; return st;
+  st.stances[k] = s;
+  rec(st, 'p', k, s);
+  return st;
 }
 function divest(st, k, amt){
   if (busy(st) || st.ended) return st;
@@ -2361,6 +2363,7 @@ function ackReport(st){
 
 function retireNow(st){
   if (st.ended) return st;
+  rec(st, 'T');
   st.ended = true; st.endReason = 'retire';
   st.pendingEvent = null;
   const finalNw = netWorth(st);
@@ -3366,6 +3369,8 @@ function replayRun(payload){
         case 'w': wash(st, step[1]); break;
         case 'f': fulfill(st, step[1]); break;
         case 'I': doIntel(st, step[1]); break;
+        case 'p': setStance(st, step[1], step[2]); break;
+        case 'T': retireNow(st); break;
         case 'B': borrow(st, step[1]); break;
         case 'R': repay(st, step[1]); break;
         case 'E': {
