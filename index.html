@@ -628,7 +628,7 @@ function recordRun(st){
 let HISTORY_RECORDED = false;
 
 let S = null;
-let UI = { tab:'market', modal:null, toast:null };
+let UI = { tab:'market', modal:null, toast:null, board:null, boardMode:'all', busy:false };
 
 /* ---------------- 构造 ---------------- */
 function zeroInv(){ const o = {}; Object.keys(GOODS).forEach(k => o[k] = 0); return o; }
@@ -773,6 +773,24 @@ function unlockHint(st, good){
   return bits.join(' · ');
 }
 
+/* ---------------- 操作录像（用于排行榜重放校验） ----------------
+   只记录"玩家意图"，不记录结果。服务器用同一 seed 重放这些指令，
+   自己算出净值，因此改分数没有意义。 */
+const REC_MAX = 4000;
+
+function recInit(st, seed){
+  st.seed = seed >>> 0;
+  st.rec = [];
+  st.recN = 0;
+}
+
+function rec(st, op, a, b){
+  if (!st || !st.rec) return;
+  if (st.rec.length >= REC_MAX) return;
+  st.rec.push(a === undefined ? [op] : (b === undefined ? [op, a] : [op, a, b]));
+  st.recN = st.rec.length;
+}
+
 /* ---------------- 市场冲击 ---------------- */
 function marketDepth(st, good){
   const base = MARKET_DEPTH[good] || 200;
@@ -890,6 +908,7 @@ function buyGood(st, good, qty){
   st.cash -= cost;
   st.inventory[good] += qty;
   st.costBasis[good] += cost;
+  rec(st, 'b', good, qty);
   if (GOODS[good].grey) {
     const hardMul = MODES[st.mode].hard ? 1.5 : 1;
     st.heat = clamp(st.heat + (6 + qty*.4) * hardMul * (1 - st.skills.nerve*.10), 0, 100);
@@ -914,6 +933,7 @@ function sellGood(st, good, qty){
   st.inventory[good] -= qty;
   st.costBasis[good] = Math.max(0, st.costBasis[good] - unit*qty);
   if (st.inventory[good] <= 0) { st.inventory[good] = 0; st.costBasis[good] = 0; }
+  rec(st, 's', good, qty);
   if (GOODS[good].grey) {
     if (st.greyPenalty === st.age) gross = Math.round(gross * 0.5);
     st.dirtyCash += gross;
@@ -943,6 +963,7 @@ function expand(st){
   const c = expandCost(st);
   if (st.cash < c) { toast('现金不够扩容。'); return st; }
   st.cash -= c; st.warehouse += 15;
+  rec(st, 'x');
   log(st, `仓库扩容 +15，现容量 ${capacity(st)}。`);
   return st;
 }
@@ -955,6 +976,7 @@ function accIn(st, k, amt){
   if (st.greyBan > 0 && k !== 'fund') { toast('风声紧，只有稳健账户能动。'); return st; }
   if (st.cash < amt) { toast('现金不够。'); return st; }
   st.cash -= amt; st.account[k] += amt; st.accountCost[k] += amt;
+  rec(st, 'i', k, amt);
   log(st, `转入${ACCOUNTS[k].name} ${fmt(amt)}。`);
   return st;
 }
@@ -966,6 +988,7 @@ function accOut(st, k, amt){
   const basis = st.account[k] > 0 ? st.accountCost[k]*amt/st.account[k] : 0;
   st.account[k] -= amt; st.accountCost[k] = Math.max(0, st.accountCost[k]-basis);
   st.cash += amt;
+  rec(st, 'o', k, amt);
   log(st, `转出${ACCOUNTS[k].name} ${fmt(amt)}。`);
   return st;
 }
@@ -981,6 +1004,7 @@ function invest(st, k, amt){
   if (have === 0 && amt < cfg.minInvest) { toast(`起步要 ${fmt(cfg.minInvest)}。`); return st; }
   st.cash -= amt;
   st.companies[k] = have + amt;
+  rec(st, 'v', k, amt);
   if (!st.stances[k]) st.stances[k] = 'hold';
   st.fame = clamp(st.fame + (have === 0 ? 6 : 2), 0, 100);
   if (Object.keys(st.companies).filter(x => (st.companies[x] || 0) > 0).length >= 6) unlock('company6');
@@ -999,6 +1023,7 @@ function divest(st, k, amt){
   st.companies[k] = cur - amt;
   if (st.companies[k] <= 0) { delete st.companies[k]; delete st.stances[k]; }
   st.cash += amt;
+  rec(st, 'd', k, amt);
   log(st, `从 ${COMPANIES[k].name} 抽回 ${fmt(amt)}。`);
   return st;
 }
@@ -1019,6 +1044,7 @@ function hire(st, k){
   spendAP(st, 1);
   if (!st.companyTalent) st.companyTalent = {};
   st.companyTalent[k] = lv + 1;
+  rec(st, 'H', k);
   log(st, `${COMPANIES[k].name} 挖来一个能人（${lv + 1}/3），花 ${fmt(c)}。`, 'good');
   return st;
 }
@@ -1053,6 +1079,7 @@ function buyHouse(st, k){
   if (st.cash < HOUSES[k].price) { toast('现金不够。'); return st; }
   st.cash -= HOUSES[k].price;
   st.house = k;
+  rec(st, 'h', k);
   st.fame = clamp(st.fame + HOUSES[k].fame, 0, 100);
   st.health = clamp(st.health + HOUSES[k].health, 1, 100);
   log(st, `购入${HOUSES[k].name}。`, 'good');
@@ -1064,6 +1091,7 @@ function buyCar(st, k){
   if (st.cash < CARS[k].price) { toast('现金不够。'); return st; }
   st.cash -= CARS[k].price;
   st.car = k;
+  rec(st, 'c', k);
   st.fame = clamp(st.fame + CARS[k].fame, 0, 100);
   log(st, `提车：${CARS[k].name}。`, 'good');
   return st;
@@ -1081,6 +1109,7 @@ function learn(st, k){
   st.cash -= cost;
   st.skills[k] = lv + 1;
   spendAP(st, 1);
+  rec(st, 'l', k);
   log(st, `${SKILLS[k].name} 练到 ${lv+1} 级（花 ${fmt(cost)}）。`, 'good');
   if (SKILL_KEYS.every(s => st.skills[s] >= SKILL_CAP)) unlock('skMax');
   return st;
@@ -1094,6 +1123,7 @@ function borrow(st, amt){
   const room = st.creditLine - st.debt;
   if (amt <= 0 || amt > room) { toast(room <= 0 ? '没有可借额度。' : `最多能借 ${fmt(room)}。`); return st; }
   st.debt += amt; st.cash += amt;
+  rec(st, 'B', amt);
   log(st, `借入 ${fmt(amt)}，年息 ${(MODES[st.mode].interest*100).toFixed(0)}%。`, 'warn');
   return st;
 }
@@ -1102,6 +1132,7 @@ function repay(st, amt){
   amt = Math.min(Math.floor(amt), Math.min(st.cash, st.debt));
   if (amt <= 0) return st;
   st.debt -= amt; st.cash -= amt;
+  rec(st, 'R', amt);
   log(st, `还款 ${fmt(amt)}，负债剩 ${fmt(st.debt)}。`);
   return st;
 }
@@ -1126,6 +1157,7 @@ function date(st, k){
   const chance = clamp(.4 + st.fame/220 + (st.house==='none'?0:.08) - st.heat/400, .22, .82);
   if (rnd() > chance) { log(st, `约 ${p.name} 失败。今年没机会了。`, 'bad'); return st; }
   st.hearts[k] = (st.hearts[k] || 0) + 1;
+  rec(st, 'D', k);
   const h = st.hearts[k];
   if (h >= 3) {
     st.partner = k; st.fame = clamp(st.fame+6, 0, 100);
@@ -1141,6 +1173,7 @@ function leavePartner(st){
   if (!st.partner || busy(st) || st.ended) return st;
   const name = PARTNERS[st.partner].name;
   st.partner = null; st.fame = clamp(st.fame-4, 0, 100);
+  rec(st, 'L');
   log(st, `与 ${name} 分手。`);
   return st;
 }
@@ -1164,6 +1197,7 @@ function doAct(st, k){
   st.fame   = clamp(st.fame + a.fame, 0, 100);
   st.heat   = clamp(st.heat + Math.round(a.heat * (1 - st.skills.nerve*.08)), 0, 100);
   spendAP(st, a.ap);
+  rec(st, 'a', k);
   log(st, a.text, 'good');
   return st;
 }
@@ -1181,6 +1215,7 @@ function doIntel(st, kind){
   const cost = 8000 + st.age * 600;
   if (st.cash < cost) { toast('打听也要花钱。'); return st; }
   st.cash -= cost;
+  rec(st, 'I', kind);
   if (free) st.intelFreeUsed = true;
   else spendAP(st, 1);
 
@@ -1229,6 +1264,7 @@ function den(st, stake){
   if (st.denUsed || st.greyBan > 0) { toast('今年没这个机会。'); return st; }
   if (st.ap < 1) { toast('今年没时间了。'); return st; }
   st.cash -= stake; st.denUsed = true; spendAP(st, 1);
+  rec(st, 'n', stake);
   st.heat = clamp(st.heat + 12 + (st.origin==='rich'?4:0) - st.skills.nerve*2, 0, 100);
   st.health = clamp(st.health - 3, 0, 100);
   let p = .4 + st.fame/500 - st.heat/400;
@@ -1258,6 +1294,7 @@ function bargain(st, good){
   const skill = st.skills.mouth;
   const rate = clamp(0.03 + skill * 0.015 + rnd() * 0.04, 0.03, 0.14);
   st.bargains[good] = { age: st.age, buy: rate, sell: rate };
+  rec(st, 'g', good);
   log(st, `跟${GOODS[good].name}的卖家磨了半天，今年进出都便宜/多卖 ${(rate*100).toFixed(1)}%。`, 'good');
   return st;
 }
@@ -1273,6 +1310,7 @@ function wash(st, amt){
   const net = Math.round(amt * (1 - fee));
   const wait = st.climate==='crackdown' ? 2 : 1;
   st.wash = { net, wait };
+  rec(st, 'w', amt);
   st.heat = clamp(st.heat + 6 - st.skills.nerve*2, 0, 100);
   spendAP(st, 1);
   log(st, `过账 ${fmt(amt)}，折损后约 ${fmt(net)}，${wait} 年后到账面。`, 'warn');
@@ -1293,6 +1331,7 @@ function fulfill(st, orderId){
   st.cash += gross;
   st.fame = clamp(st.fame + 3, 0, 100);
   st.orders = st.orders.filter(x => x.id !== o.id);
+  rec(st, 'f', orderId);
   st.ordersDone = (st.ordersDone||0) + 1;
   if (st.ordersDone >= 5) unlock('orders5');
   const p = gross - unit*o.qty;
@@ -1959,6 +1998,7 @@ function applyEvent(st, choiceId){
   const ev = st.pendingEvent;
   if (!ev) return st;
   st.pendingEvent = null;
+  rec(st, 'E', String(choiceId));
   const notes = [];
   switch (ev.id) {
     case 'reunion': {
@@ -2193,6 +2233,7 @@ function applyEvent(st, choiceId){
 function nextYear(st){
   if (st.ended || st.pendingEvent || (st.pendingReport && !st.ended)) return st;
   const before = netWorth(st);
+  rec(st, 'y');
   st.yearNotes = [];
   st.age += 1;
   st.datedThisYear = false;
@@ -2507,6 +2548,10 @@ function load(){
 
 function start(origin, mode, talent){
   S = newGame(origin, mode, talent);
+  // 每局生成随机种子并开始录像，供排行榜重放校验
+  const sd = (Math.floor(Math.random() * 0xffffffff)) >>> 0;
+  setSeed(sd);
+  recInit(S, sd);
   UI.tab = 'market';
   UI.pick = null;
   INTRO_STEP = introSeen() ? -1 : 0;
@@ -3203,6 +3248,8 @@ function viewModal(){
     return moneyInputModal('过账', `不明账 ${fmt(S.dirtyCash)}。折损 12%–55%，热度越高越亏。`, 'wash', S.dirtyCash);
   }
   if (kind === 'history') return viewHistory();
+  if (kind === 'board') return viewBoard();
+  if (kind === 'apiConfig') return viewApiConfig();
 
   if (kind === 'settings') {
     const seg = (key, opts) => `<div class="buys" style="margin-top:6px">
@@ -3230,6 +3277,8 @@ function viewModal(){
       <h3>记录</h3>
       <div class="buys" style="margin-top:8px">
         <button class="btn sm" data-act="modal" data-k="history">历史战绩（${loadHistory().length}）</button>
+        <button class="btn sm" data-act="board">排行榜</button>
+        <button class="btn sm ghost" data-act="modal" data-k="apiConfig">服务器设置</button>
       </div>
 
       <div class="divider"></div>
@@ -3263,7 +3312,241 @@ function viewModal(){
   return '';
 }
 
+/* ---------------- 重放校验 ----------------
+   服务器收到 seed + origin + mode + talent + 操作序列后，
+   用同一份代码从头重放，得到的结果就是"真实分数"。
+   校验要点：
+     1. 每步操作必须合法（钱够、货够、行动力够、条件满足）
+     2. 不允许超出上限的操作条数
+     3. 重放结束时的净值才是可信净值
+*/
+function replayRun(payload){
+  const { seed, origin, mode, talent, rec: ops } = payload;
+  if (!Array.isArray(ops)) return { ok:false, reason:'no-record' };
+  if (ops.length > REC_MAX)  return { ok:false, reason:'too-long' };
+  if (!ORIGINS[origin])      return { ok:false, reason:'bad-origin' };
+  if (!MODES[mode])          return { ok:false, reason:'bad-mode' };
+  if (talent && !TALENTS[talent]) return { ok:false, reason:'bad-talent' };
+
+  setSeed(seed);
+  const st = newGame(origin, mode, talent);
+  recInit(st, seed);
+
+  let rejected = 0;
+  for (const step of ops) {
+    if (st.ended) break;
+    // 模拟玩家"确认年报"：真实游玩中玩家一定会点掉年报才会继续操作，
+    // 否则 busy() 会把后续买卖全部拒掉，重放就会跑偏。
+    if (st.pendingReport && !st.pendingEvent) st.pendingReport = null;
+    const op = step[0];
+    try {
+      switch (op) {
+        case 'b': buyGood(st, step[1], step[2]); break;
+        case 's': sellGood(st, step[1], step[2]); break;
+        case 'x': expand(st); break;
+        case 'i': accIn(st, step[1], step[2]); break;
+        case 'o': accOut(st, step[1], step[2]); break;
+        case 'v': invest(st, step[1], step[2]); break;
+        case 'd': divest(st, step[1], step[2]); break;
+        case 'h': buyHouse(st, step[1]); break;
+        case 'c': buyCar(st, step[1]); break;
+        case 'l': learn(st, step[1]); break;
+        case 'H': hire(st, step[1]); break;
+        case 'g': bargain(st, step[1]); break;
+        case 'a': doAct(st, step[1]); break;
+        case 'D': date(st, step[1]); break;
+        case 'L': leavePartner(st); break;
+        case 'n': den(st, step[1]); break;
+        case 'w': wash(st, step[1]); break;
+        case 'f': fulfill(st, step[1]); break;
+        case 'I': doIntel(st, step[1]); break;
+        case 'B': borrow(st, step[1]); break;
+        case 'R': repay(st, step[1]); break;
+        case 'E': {
+          if (!st.pendingEvent) { rejected++; break; }
+          const has = st.pendingEvent.choices.some(c => String(c.id) === String(step[1]));
+          if (!has) { rejected++; break; }
+          applyEvent(st, step[1]);
+          break;
+        }
+        case 'y': {
+          // 未处理的事件不允许直接跳到下一年
+          if (st.pendingEvent) { st.pendingEvent = null; rejected++; }
+          st.pendingReport = null;
+          nextYear(st);
+          break;
+        }
+        default: rejected++;
+      }
+    } catch (e) {
+      rejected++;
+    }
+  }
+
+  // 重放可能停在"未退休"的状态：若已到退休年龄则结算
+  if (!st.ended && st.age >= st.retireAge) retireNow(st);
+
+  const e = evaluate(st);
+  return {
+    ok: true,
+    rejected,
+    netWorth: Math.round(e.nw),
+    won: e.won,
+    rank: e.rank,
+    endKey: e.key,
+    age: st.age,
+    origin: st.origin,
+    mode: st.mode,
+    talent: st.talent,
+    endReason: st.endReason,
+    peak: Math.round(st.peak),
+    legend: e.title
+  };
+}
+
+/* ---------------- 排行榜客户端 ---------------- */
+const API_BASE_KEY = 'billion-api-base';
+const NICK_KEY = 'billion-nick';
+const LEADERBOARD_API = (function(){
+  try { return Storage.get(API_BASE_KEY) || ''; } catch (e) { return ''; }
+})();
+
+function apiBase(){
+  try { return Storage.get(API_BASE_KEY) || ''; } catch (e) { return ''; }
+}
+function setApiBase(v){
+  try { Storage.set(API_BASE_KEY, v || ''); } catch (e) {}
+}
+function getNick(){
+  try { return Storage.get(NICK_KEY) || ''; } catch (e) { return ''; }
+}
+function setNick(v){
+  try { Storage.set(NICK_KEY, v || ''); } catch (e) {}
+}
+
+/* 把当前这局打包成可校验的提交体（不含分数） */
+function buildProof(st){
+  return {
+    seed: st.seed,
+    origin: st.origin,
+    mode: st.mode,
+    talent: st.talent || null,
+    rec: st.rec || []
+  };
+}
+
+async function submitRun(){
+  const base = apiBase();
+  if (!base) { toast('还没配置排行榜服务器'); return null; }
+  if (!S || !S.ended) { toast('这一局还没结束'); return null; }
+  if (!S.rec || S.rec.length < 8) { toast('这局记录太短，不上榜'); return null; }
+
+  const payload = buildProof(S);
+  payload.name = getNick() || '匿名玩家';
+
+  try {
+    const resp = await fetch(base.replace(/\/$/, '') + '/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await resp.json();
+    if (!data.ok) { toast(data.error || '提交失败'); return null; }
+    toast('已上榜，服务器校验净值 ' + fmt(data.netWorth));
+    return data;
+  } catch (e) {
+    toast('连不上服务器');
+    return null;
+  }
+}
+
+async function fetchBoard(mode){
+  const base = apiBase();
+  if (!base) return null;
+  try {
+    const q = mode ? ('?mode=' + encodeURIComponent(mode)) : '';
+    const resp = await fetch(base.replace(/\/$/, '') + '/board' + q);
+    const data = await resp.json();
+    return data.ok ? data.board : null;
+  } catch (e) { return null; }
+}
+
+/* ---------------- 视图：排行榜 ---------------- */
+function viewBoard(){
+  const b = UI.board;
+  const list = b && b.list;
+  const modes = [
+    { v:'all', label:'全部' },
+    { v:'normal', label:'普通' },
+    { v:'hard', label:'硬核' }
+  ];
+  return `<div class="sheet-wrap" data-close="1"><div class="sheet" data-stop="1">
+    <h2>排行榜</h2>
+    <p class="hint" style="margin-top:4px">按"达标 + 净值"排序。每条都由服务器重放校验，改分数没用。</p>
+    <div class="buys" style="margin-top:10px">
+      ${modes.map(m => `<button class="btn sm ${UI.boardMode===m.v?'sel':''}"
+        data-act="boardMode" data-k="${m.v}">${m.label}</button>`).join('')}
+    </div>
+    <div style="margin-top:12px;max-height:52vh;overflow-y:auto">
+      ${!apiBase()
+        ? `<p class="hint">还没连接排行榜服务器。<br>在设置里填入服务器地址后即可上榜。</p>`
+        : (list === null || list === undefined)
+          ? `<p class="hint">正在加载…</p>`
+          : list.length === 0
+            ? `<p class="hint">还没有人上榜，你可以做第一个。</p>`
+            : list.map((r, i) => `
+              <div class="row" style="padding:9px 0;border-bottom:1px solid rgba(255,255,255,.045);align-items:flex-start">
+                <div style="width:26px;color:var(--subtle);font-variant-numeric:tabular-nums">${i + 1}</div>
+                <div style="flex:1;min-width:0">
+                  <div style="font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
+                    ${esc(r.name)} ${r.won ? '<span class="tag" style="color:var(--good);border-color:#2f4a33">达标</span>' : ''}
+                  </div>
+                  <div class="hint">${ORIGINS[r.origin] ? ORIGINS[r.origin].name : r.origin}
+                    · ${r.age} 岁 · ${r.rank} 级${r.talent && TALENTS[r.talent] ? ' · ' + TALENTS[r.talent].name : ''}</div>
+                </div>
+                <div style="text-align:right">
+                  <div class="num" style="font-size:13.5px;font-weight:600">${fmt(r.nw)}</div>
+                </div>
+              </div>`).join('')}
+    </div>
+    <div class="buys" style="margin-top:12px">
+      <button class="btn sm" data-act="boardRefresh">刷新</button>
+      <button class="btn sm ghost" data-act="modal" data-k="apiConfig">服务器设置</button>
+    </div>
+    <button class="btn ghost block" style="margin-top:12px" data-act="close">关闭</button>
+  </div></div>`;
+}
+
+function viewApiConfig(){
+  return `<div class="sheet-wrap" data-close="1"><div class="sheet" data-stop="1">
+    <h2>排行榜服务器</h2>
+    <p class="hint" style="margin-top:6px">
+      填入 Cloudflare Worker 的地址，例如：<br>
+      <code style="color:var(--accent)">https://billion-api.你的账号.workers.dev</code>
+    </p>
+    <input id="apibox" value="${esc(apiBase())}" placeholder="https://..."
+      style="width:100%;margin-top:10px;padding:11px;border-radius:10px;border:1px solid var(--border-strong);
+      background:var(--surface2);color:var(--fg);font-size:13px"/>
+    <p class="hint" style="margin-top:10px">昵称（上榜显示，最多 16 字）</p>
+    <input id="nickbox" value="${esc(getNick())}" placeholder="匿名玩家"
+      style="width:100%;margin-top:6px;padding:11px;border-radius:10px;border:1px solid var(--border-strong);
+      background:var(--surface2);color:var(--fg);font-size:13px"/>
+    <div class="stack" style="margin-top:14px">
+      <button class="btn primary block" data-act="apiSave">保存</button>
+      <button class="btn ghost block" data-act="close">取消</button>
+    </div>
+  </div></div>`;
+}
+
 /* ---------------- 视图：历史战绩 ---------------- */
+function refreshBoard(){
+  const mode = UI.boardMode === 'all' ? null : UI.boardMode;
+  fetchBoard(mode).then(list => {
+    UI.board = { list: list || [], at: Date.now() };
+    if (UI.modal === 'board') render();
+  });
+}
+
 function viewHistoryBrief(){
   const list = loadHistory();
   if (list.length <= 1) return '';
@@ -3387,9 +3670,12 @@ function viewEnd(){
         履约 ${S.ordersDone||0} 单 · 里程碑 ${S.milestones.length}/4 · 技能 ${SKILL_KEYS.map(k=>S.skills[k]).join('/')} · 峰值热度 ${S.peakHeat||S.heat}
       </div>
     </div>
+    ${!apiBase() ? `<p class="hint" style="margin-top:14px">没连排行榜服务器，暂时只能自己看战绩。设置里可以填地址。</p>` : ''}
     <div class="stack" style="margin-top:18px">
       <button class="btn primary block" data-act="again" data-k="${S.origin}">再来一局（同出身）</button>
       <button class="btn block" data-act="title">换出身重开</button>
+      <button class="btn ${apiBase() ? 'primary' : 'ghost'} block" data-act="submitRun">提交到排行榜</button>
+      <button class="btn ghost block" data-act="board">看看排行榜</button>
       <button class="btn ghost block" data-act="shareRun">复制这局战报</button>
       <button class="btn ghost block" data-act="modal" data-k="history">历史战绩</button>
     </div>
@@ -3440,6 +3726,26 @@ root.addEventListener('click', ev => {
       render(); return;
     }
     case 'introSkip': { INTRO_STEP = -1; markIntroSeen(); render(); return; }
+    case 'board': {
+      UI.modal = 'board';
+      UI.board = null;
+      render();
+      refreshBoard();
+      return;
+    }
+    case 'boardMode': { UI.boardMode = k; render(); refreshBoard(); return; }
+    case 'boardRefresh': { refreshBoard(); return; }
+    case 'apiSave': {
+      const a = document.getElementById('apibox');
+      const n = document.getElementById('nickbox');
+      setApiBase(a ? a.value.trim() : '');
+      setNick(n ? n.value.trim() : '');
+      UI.modal = null; render(); toast('已保存'); return;
+    }
+    case 'submitRun': {
+      submitRun().then(d => { if (d) { UI.modal = 'board'; UI.board = null; render(); refreshBoard(); } });
+      return;
+    }
     case 'shareRun': {
       const e = ending(S);
       const text = `我在《先挣一个亿》里${e.won ? '达成' : '没达成'}了小目标。\n`
