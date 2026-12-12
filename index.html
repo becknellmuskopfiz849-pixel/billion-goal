@@ -3493,7 +3493,7 @@ async function autoSubmit(){
     });
     const data = await resp.json();
     if (data.ok) { UI.submitState = 'done'; UI.myRank = data.rank || null; }
-    else { UI.submitState = 'error'; }
+    else { UI.submitState = 'error'; UI.submitErr = data.error || '未知错误'; }
   } catch (e) { UI.submitState = 'offline'; }
   render();
 }
@@ -3534,7 +3534,7 @@ function viewEndBoard(){
   }
   if (st === 'error') {
     return `<div class="card">
-      <p class="hint">提交失败了。</p>
+      <p class="hint">提交失败：${esc(UI.submitErr || '未知')}</p>
       <button class="btn sm" style="margin-top:8px" data-act="submitRun">重试</button>
     </div>`;
   }
