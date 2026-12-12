@@ -2539,6 +2539,9 @@ function load(){
       }
       if (!Array.isArray(st.history[k]) || !st.history[k].length) st.history[k] = [st.prices[k]];
     });
+    // 老存档没有录像字段：补上并标记，避免排行榜提交时静默失败
+    if (!Array.isArray(st.rec)) { st.rec = []; st.recLegacy = true; }
+    if (typeof st.seed !== 'number') { st.seed = 0; st.recLegacy = true; }
     if (!Array.isArray(st.rumors)) st.rumors = [];
     if (!Array.isArray(st.orders)) st.orders = [];
     if (!Array.isArray(st.milestones)) st.milestones = [];
@@ -2595,7 +2598,10 @@ function render(){
     root.innerHTML = UI.pick ? viewPickTalent() : viewTitle();
     return;
   }
-  if (S.ended) { root.innerHTML = viewEnd(); return; }
+  if (S.ended) {
+    root.innerHTML = viewEnd() + (UI.modal ? viewModal() : '');
+    return;
+  }
   const prevNetSnapshot = lastNet;
   root.innerHTML = viewHud() + viewBody() + viewNav()
     + (S.pendingReport ? viewReport() : '')
@@ -3440,7 +3446,10 @@ async function submitRun(){
   const base = apiBase();
   if (!base) { toast('还没配置排行榜服务器'); return null; }
   if (!S || !S.ended) { toast('这一局还没结束'); return null; }
-  if (!S.rec || S.rec.length < 8) { toast('这局记录太短，不上榜'); return null; }
+  if (S.recLegacy || !S.rec || S.rec.length < 8) {
+    toast('这一局是旧版本存档，没有操作记录，无法上榜。新开一局即可。');
+    return null;
+  }
 
   const payload = buildProof(S);
   payload.name = getNick() || '匿名玩家';
@@ -3675,7 +3684,10 @@ function viewEnd(){
     <div class="stack" style="margin-top:18px">
       <button class="btn primary block" data-act="again" data-k="${S.origin}">再来一局（同出身）</button>
       <button class="btn block" data-act="title">换出身重开</button>
-      <button class="btn ${apiBase() ? 'primary' : 'ghost'} block" data-act="submitRun">提交到排行榜</button>
+      ${S.recLegacy || !S.rec || S.rec.length < 8
+        ? `<button class="btn ghost block" data-act="submitRunHint">这一局无法上榜（旧存档）</button>
+           <p class="hint" style="margin-top:6px;text-align:center">排行榜会重放整局操作来校验，旧存档没有记录。<br>开新的一局就能上榜。</p>`
+        : `<button class="btn primary block" data-act="submitRun">提交到排行榜</button>`}
       <button class="btn ghost block" data-act="board">看看排行榜</button>
       <button class="btn ghost block" data-act="shareRun">复制这局战报</button>
       <button class="btn ghost block" data-act="modal" data-k="history">历史战绩</button>
@@ -3742,6 +3754,10 @@ root.addEventListener('click', ev => {
       setApiBase(a ? a.value.trim() : '');
       setNick(n ? n.value.trim() : '');
       UI.modal = null; render(); toast('已保存'); return;
+    }
+    case 'submitRunHint': {
+      toast('旧存档没有操作记录，开新局才能上榜');
+      return;
     }
     case 'submitRun': {
       submitRun().then(d => { if (d) { UI.modal = 'board'; UI.board = null; render(); refreshBoard(); } });
