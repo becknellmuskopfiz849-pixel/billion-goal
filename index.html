@@ -3388,8 +3388,13 @@ function replayRun(payload){
           break;
         }
         case 'y': {
-          // 未处理的事件不允许直接跳到下一年
-          if (st.pendingEvent) { st.pendingEvent = null; rejected++; }
+          // 真实游戏里玩家一定会处理事件，录像却可能没记到某次自动弹窗。
+          // 重放时替玩家选第一个选项（消耗同样的随机数），而不是丢掉事件，
+          // 否则随机序列分叉，后面全对不上。
+          if (st.pendingEvent) {
+            const c = st.pendingEvent.choices && st.pendingEvent.choices[0];
+            try { applyEvent(st, c ? c.id : 'ok'); } catch (e) {}
+          }
           st.pendingReport = null;
           nextYear(st);
           break;
@@ -4002,8 +4007,11 @@ if (typeof window !== 'undefined' && window.addEventListener) {
 (function boot(){
   try {
   const st = load();
-  if (st && !st.ended) { S = st; }
-  else if (st && st.ended) { S = st; }
+  if (st) {
+    S = st;
+    // 关键：恢复种子，否则刷新后行情走真随机，重放必然对不上
+    if (typeof st.seed === 'number' && st.seed > 0) setSeed(st.seed);
+  }
   render();
 
   window.addEventListener('keydown', e => {
