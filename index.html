@@ -2553,10 +2553,12 @@ function load(){
 }
 
 function start(origin, mode, talent){
-  S = newGame(origin, mode, talent);
-  // 每局生成随机种子并开始录像，供排行榜重放校验
+  // 关键：必须先播种再开局。
+  // 否则初始行情用真随机生成，而重放时用种子重新生成，
+  // 两边开局状态不一致，任何正常提交都会被判成非法。
   const sd = (Math.floor(Math.random() * 0xffffffff)) >>> 0;
   setSeed(sd);
+  S = newGame(origin, mode, talent);
   recInit(S, sd);
   UI.tab = 'market';
   UI.pick = null;
