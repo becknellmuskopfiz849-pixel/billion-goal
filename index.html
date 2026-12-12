@@ -3407,12 +3407,13 @@ function replayRun(payload){
 /* ---------------- 排行榜客户端 ---------------- */
 const API_BASE_KEY = 'billion-api-base';
 const NICK_KEY = 'billion-nick';
+const DEFAULT_API = 'https://billion-api.becknellmuskopfiz849.workers.dev';
 const LEADERBOARD_API = (function(){
-  try { return Storage.get(API_BASE_KEY) || ''; } catch (e) { return ''; }
+  try { return Storage.get(API_BASE_KEY) || DEFAULT_API; } catch (e) { return DEFAULT_API; }
 })();
 
 function apiBase(){
-  try { return Storage.get(API_BASE_KEY) || ''; } catch (e) { return ''; }
+  try { return Storage.get(API_BASE_KEY) || DEFAULT_API; } catch (e) { return DEFAULT_API; }
 }
 function setApiBase(v){
   try { Storage.set(API_BASE_KEY, v || ''); } catch (e) {}
@@ -3521,7 +3522,7 @@ function viewApiConfig(){
   return `<div class="sheet-wrap" data-close="1"><div class="sheet" data-stop="1">
     <h2>排行榜服务器</h2>
     <p class="hint" style="margin-top:6px">
-      填入 Cloudflare Worker 的地址，例如：<br>
+      默认已连好，一般不用改。<br>
       <code style="color:var(--accent)">https://billion-api.你的账号.workers.dev</code>
     </p>
     <input id="apibox" value="${esc(apiBase())}" placeholder="https://..."
